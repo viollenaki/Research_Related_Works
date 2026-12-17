@@ -855,3 +855,86 @@ def run_noisy_experiments(n_samples_small: int = 120, n_samples_large: int = 60)
         "depth_decay_fits": depth_decay_fits,
         "critical_depths": critical_depths,
     }
+
+
+def run_statistical_analysis(dla_res: Dict[str, Any], noiseless_res: Dict[str, Any], noisy_res: Dict[str, Any]) -> Dict[str, Any]:
+    print("\n" + "=" * 70)
+    print(">>> 4. STATISTICAL TESTS, SPEARMAN CORRELATION & REGRESSION <<<")
+    print("=" * 70)
+
+    spearman_results = {}
+    for regime in ["shallow_L2", "deep_L16", "deep_4n"]:
+        for cost_type in ["global", "local"]:
+            dims = []
+            vars_v = []
+            for rec in noiseless_res["qubit_scaling"]:
+                if rec["regime"] == regime and rec["cost_type"] == cost_type:
+                    fam = rec["family"]
+                    n = str(rec["n_qubits"])
+                    d_g = dla_res[fam]["dim_by_n"][n]
+                    dims.append(math.log10(max(d_g, 1)))
+                    vars_v.append(math.log10(max(rec["var_fixed"], 1e-30)))
+            rho, pval = stats.spearmanr(dims, vars_v)
+            spearman_results[f"{cost_type}__{regime}"] = {"spearman_rho": float(rho), "p_value": float(pval), "n_points": len(dims)}
+            print(f"  Spearman log(dim g) vs log(Var) [{cost_type:6s} | {regime:10s}]: rho = {rho:.4f}, p = {pval:.3e}")
+
+    init_raw = noiseless_res["init_raw_n8"]
+    comparisons = [
+        ("global_rand_vs_near_id", init_raw["global__random"], init_raw["global__near_identity"]),
+        ("global_rand_vs_narrow_gauss", init_raw["global__random"], init_raw["global__narrow_gaussian"]),
+        ("local_rand_vs_near_id", init_raw["local__random"], init_raw["local__near_identity"]),
+        ("local_rand_vs_narrow_gauss", init_raw["local__random"], init_raw["local__narrow_gaussian"]),
+        ("global_rand_vs_local_rand", init_raw["global__random"], init_raw["local__random"]),
+    ]
+    mw_raw = []
+    for name, a, b in comparisons:
+        a_arr, b_arr = np.array(a), np.array(b)
+        u_stat, p_val = stats.mannwhitneyu(a_arr, b_arr, alternative="two-sided")
+        r_rb = 1.0 - (2.0 * u_stat) / (len(a_arr) * len(b_arr))
+        mw_raw.append({"comparison": name, "u_stat": float(u_stat), "p_raw": float(p_val), "rank_biserial_r": float(r_rb)})
+
+    m = len(mw_raw)
+    sorted_idx = np.argsort([x["p_raw"] for x in mw_raw])
+    running_max = 0.0
+    for rank, idx in enumerate(sorted_idx):
+        adj = min(1.0, mw_raw[idx]["p_raw"] * (m - rank))
+        running_max = max(running_max, adj)
+        mw_raw[idx]["p_holm"] = float(running_max)
+        mw_raw[idx]["significant_005"] = bool(running_max < 0.05)
+
+    for x in mw_raw:
+        print(f"  Mann-Whitney [{x['comparison']:28s}]: U={x['u_stat']:.1f}, p_holm={x['p_holm']:.3e}, r_rb={x['rank_biserial_r']:+.3f}")
+
+    rows_X = []
+    rows_y = []
+    for rec in noiseless_res["depth_sweep"]:
+        is_local = 1.0 if rec["cost_type"] == "local" else 0.0
+        is_struct = 1.0 if rec["family"] in ("tfim", "symmetry") else 0.0
+        n_q = float(rec["n_qubits"])
+        L = float(rec["n_layers"])
+        rows_X.append([1.0, n_q, L, is_local, is_struct, 0.0, n_q * is_local, n_q * is_struct])
+        rows_y.append(math.log10(max(rec["var_fixed"], 1e-30)))
+    for rec in noisy_res["records"]:
+        is_local = 1.0 if rec["cost_type"] == "local" else 0.0
+        n_q = float(rec["n_qubits"])
+        L = float(rec["n_layers"])
+        noise_s = float(rec["strength"]) if rec["noise_type"] != "hardware" else 0.008
+        rows_X.append([1.0, n_q, L, is_local, 0.0, noise_s * 100.0, n_q * is_local, 0.0])
+        rows_y.append(math.log10(max(rec["var_fixed"], 1e-30)))
+
+    X = np.array(rows_X, dtype=float)
+    y = np.array(rows_y, dtype=float)
+    beta_hat, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    y_pred = X @ beta_hat
+    ss_res = np.sum((y - y_pred) ** 2)
+    ss_tot = np.sum((y - np.mean(y)) ** 2)
+    r2_ols = float(1.0 - ss_res / ss_tot)
+    feature_names = ["intercept", "n_qubits", "n_layers", "is_local", "is_structured_dla", "noise_pct", "n_x_local", "n_x_struct"]
+    ols_coeffs = {k: float(v) for k, v in zip(feature_names, beta_hat)}
+    print(f"  Multi-Factor OLS R^2 = {r2_ols:.4f} | Coeffs: { {k: round(v, 4) for k, v in ols_coeffs.items()} }")
+
+    return {
+        "spearman_dla_correlation": spearman_results,
+        "mann_whitney_holm": mw_raw,
+        "ols_regression": {"r_squared": r2_ols, "coefficients": ols_coeffs, "n_obs": len(y)},
+    }
