@@ -165,3 +165,16 @@ def get_noise_kraus(noise_type: str, strength: float) -> Tuple[List[jnp.ndarray]
         return k_1q, k_2q
     else:
         raise ValueError(f"Unknown noise_type: {noise_type}")
+
+
+# ==============================================================================
+# 2. Circuit Family Builders (jax.lax.scan + jax.checkpoint)
+# ==============================================================================
+
+def get_random_pauli_axes(n_qubits: int, n_layers: int, seed: int = 12345) -> np.ndarray:
+    rng = np.random.RandomState(seed + 100 * n_qubits + n_layers)
+    axes = np.zeros((n_layers, n_qubits, 2), dtype=np.int32)
+    for l in range(n_layers):
+        for i in range(n_qubits):
+            axes[l, i] = rng.choice([0, 1, 2], size=2, replace=False)
+    return axes
