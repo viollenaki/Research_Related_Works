@@ -12,3 +12,5 @@
 
 ---
 
+## 2. Quantitative Multi-Seed Empirical Results (30 Seeds, $n=4$)
+
