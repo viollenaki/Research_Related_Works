@@ -50,6 +50,8 @@ def classical_loss_fn(params, x, target):
     # MSE loss normalized to [0, 1] range comparable to quantum loss
     return jnp.mean((pred - target) ** 2)
 
+_CLASSICAL_SCAN_CACHE = {}
+
 def train_classical_run(seed=42, strategy="random", epochs=500, lr=0.01):
     key = jax.random.PRNGKey(seed)
     params = init_classical_params(key, strategy=strategy)
