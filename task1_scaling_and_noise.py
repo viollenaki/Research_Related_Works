@@ -328,3 +328,14 @@ def build_dm_cost_fn(family: str, n_qubits: int, n_layers: int, cost_type: str, 
             return 1.0 - p0_sum / float(n_qubits)
 
     return cost_fn
+
+
+# ==============================================================================
+# 3. Exact Dynamical Lie Algebra (DLA) Dimension Calculator (Cached + Verified)
+# ==============================================================================
+
+def _kron_list(mats: List[np.ndarray]) -> np.ndarray:
+    res = mats[0]
+    for m in mats[1:]:
+        res = np.kron(res, m)
+    return res
