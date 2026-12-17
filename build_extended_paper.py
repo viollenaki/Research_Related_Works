@@ -17,3 +17,4 @@ with open("PAPER_EXTENDED_TASK1.md", "r", encoding="utf-8") as f:
 # Keep Sections 1 & 2 verbatim up to "## 3  Empirical Results: Task 1 (Ground-State Learning)"
 marker = "## 3  Empirical Results: Task 1 (Ground-State Learning)"
 idx = old_text.find(marker)
+assert idx != -1, "Could not find Section 3 marker in PAPER_EXTENDED_TASK1.md"
