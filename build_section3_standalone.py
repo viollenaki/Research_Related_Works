@@ -102,3 +102,5 @@ With Task 1 fully completed across 30-seed optimization, 4–16 qubit scaling, 4
 with open(MD_PATH, "w", encoding="utf-8") as f:
     f.write(content)
 print(f"Wrote {MD_PATH}")
+
+compile_academic_note_docx(MD_PATH, DOCX_PATH)
