@@ -390,15 +390,18 @@ def run_statistical_loop(
     n_qubits: int = 4,
     n_layers: int = 2,
     n_seeds: int = 50,
-    shots: int = 1000,
+    shots: Optional[int] = 1000,
     base_seed: int = 2026,
     epochs: int = 500,
+    learning_rate: float = 0.01,
+    optimizer_name: str = "adam",
+    diff_method: str = "parameter-shift",
     cost_types: Optional[List[str]] = None,
     strategies: Optional[List[str]] = None,
     output_file: str = "task1_shots_results.json"
 ):
     """
-    Executes the expanded statistical loop over 50-100 seeds with incremental checkpointing.
+    Executes the expanded statistical loop over 30-50 seeds with incremental checkpointing.
     """
     if cost_types is None:
         cost_types = ["global", "local"]
@@ -410,15 +413,15 @@ def run_statistical_loop(
 
     total_runs = len(cost_types) * len(strategies) * len(seeds)
     print("\n" + "=" * 75)
-    print(">>> EXPANDED STATISTICAL LOOP (SHOTS=1000, PARAMETER-SHIFT) <<<")
-    print(f"Qubits: {n_qubits} | Layers: {n_layers} | Shots: {shots} | Epochs: {epochs}")
+    print(f">>> EXPANDED STATISTICAL LOOP (SHOTS={shots}, OPT={optimizer_name.upper()}, DIFF={diff_method}) <<<")
+    print(f"Qubits: {n_qubits} | Layers: {n_layers} | Shots: {shots} | Epochs: {epochs} | LR: {learning_rate}")
     print(f"Cost Types: {cost_types}")
     print(f"Initialization Strategies: {strategies}")
-    print(f"Seeds ({n_seeds}): {seeds[:5]}... (+{n_seeds-5} more)")
+    print(f"Seeds ({n_seeds}): {seeds[:5]}... (+{max(0, n_seeds-5)} more)")
     print(f"Total Runs: {total_runs}")
     print("=" * 75)
 
-    global_cost, local_cost, _, _ = get_cost_and_circuits(n_qubits, n_layers, shots=shots)
+    global_cost, local_cost, _, _ = get_cost_and_circuits(n_qubits, n_layers, shots=shots, diff_method=diff_method)
     cost_fn_map = {"global": global_cost, "local": local_cost}
 
     all_results: List[Dict[str, Any]] = []
@@ -477,8 +480,9 @@ def run_statistical_loop(
                     strategy=strategy,
                     seed=seed,
                     epochs=epochs,
-                    learning_rate=0.01,
+                    learning_rate=learning_rate,
                     shots=shots,
+                    optimizer_name=optimizer_name,
                     verbose=False
                 )
 
@@ -503,8 +507,10 @@ def run_statistical_loop(
                         "n_qubits": n_qubits,
                         "n_layers": n_layers,
                         "shots": shots,
+                        "optimizer": optimizer_name,
+                        "diff_method": diff_method,
                         "epochs": epochs,
-                        "learning_rate": 0.01,
+                        "learning_rate": learning_rate,
                         "n_seeds": n_seeds,
                         "completed_runs": len(all_results),
                         "total_runs": total_runs,
