@@ -527,3 +527,63 @@ def verify_jax_vs_pennylane():
     jax_dm_val = float(jax_dm_cost(jnp.array(w.reshape(-1))))
     assert abs(pl_dm_val - jax_dm_val) < 1e-5, f"Mismatch DM: PL={pl_dm_val} vs JAX={jax_dm_val}"
     print(f"[Verified] Pure-JAX SV (diff={abs(pl_val - jax_val):.2e}) & DM (diff={abs(pl_dm_val - jax_dm_val):.2e}) match PennyLane!")
+
+
+def sample_grad_variance(
+    cost_fn,
+    n_params: int,
+    n_samples: int = 400,
+    seed: int = 2026,
+    init_strategy: str = "random",
+    batch_size: int = 20,
+) -> Dict[str, Any]:
+    grad_fn = jax.grad(cost_fn)
+
+    @jax.jit
+    def batched_grad(ws):
+        return jax.vmap(grad_fn)(ws)
+
+    rng = np.random.RandomState(seed)
+    if init_strategy == "random":
+        ws_np = rng.uniform(0.0, 2.0 * np.pi, size=(n_samples, n_params)).astype(np.float32)
+    elif init_strategy == "near_identity":
+        ws_np = rng.normal(0.0, 0.01, size=(n_samples, n_params)).astype(np.float32)
+    elif init_strategy == "narrow_gaussian":
+        ws_np = rng.normal(0.0, 0.1, size=(n_samples, n_params)).astype(np.float32)
+    else:
+        raise ValueError(f"Unknown init_strategy: {init_strategy}")
+
+    grads_list = []
+    for start in range(0, n_samples, batch_size):
+        chunk = jnp.array(ws_np[start:start + batch_size])
+        g_chunk = batched_grad(chunk)
+        g_chunk.block_until_ready()
+        grads_list.append(np.asarray(g_chunk))
+    all_grads = np.concatenate(grads_list, axis=0)
+
+    g_fixed = all_grads[:, 0].astype(np.float64)
+    rand_idx = int(rng.randint(0, n_params))
+    g_rand = all_grads[:, rand_idx].astype(np.float64)
+
+    var_fixed = float(np.var(g_fixed, ddof=1))
+    var_rand = float(np.var(g_rand, ddof=1))
+    mean_abs_grad = float(np.mean(np.abs(g_fixed)))
+    mean_grad_norm = float(np.mean(np.linalg.norm(all_grads.astype(np.float64), axis=1)))
+
+    boot_vars = []
+    boot_rng = np.random.RandomState(seed + 99)
+    for _ in range(1000):
+        idx = boot_rng.randint(0, n_samples, size=n_samples)
+        boot_vars.append(np.var(g_fixed[idx], ddof=1))
+    ci_low, ci_high = np.percentile(boot_vars, [2.5, 97.5])
+
+    return {
+        "var_fixed": var_fixed,
+        "var_rand": var_rand,
+        "ci_95_low": float(ci_low),
+        "ci_95_high": float(ci_high),
+        "mean_abs_grad": mean_abs_grad,
+        "mean_grad_norm": mean_grad_norm,
+        "rand_param_idx": rand_idx,
+        "raw_g_fixed": g_fixed.tolist(),
+    }
