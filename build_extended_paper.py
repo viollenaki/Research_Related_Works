@@ -118,3 +118,6 @@ Wang, S., Fontana, E., Cerezo, M., Sharma, K., Sone, A., Cincio, L., & Coles, P.
 
 Zhang, K., Hsieh, M.-H., Liu, L., & Tao, D. (2022). Escaping from the barren plateau via Gaussian initialization in deep variational quantum algorithms. Advances in Neural Information Processing Systems, 35.
 """
+
+with open(EXTENDED_PAPER_MD, "w", encoding="utf-8") as f:
+    f.write(sec12 + sec3_and_refs)
