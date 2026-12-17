@@ -10,10 +10,9 @@ This note provides the rigorous 30-seed empirical comparison and the intuitive g
 
 ## 2. Experimental Setup
 We designed a classical Multi-Layer Perceptron (MLP) baseline matching the QNN:
-- **Input / Target:** 4-dimensional vector $\mathbf{x} = [0, 0, 0, 0] \to \mathbf{y} = [0, 0, 0, 0]$.
-- **Architecture:** 4 input $\to$ 2 bottleneck $\to$ 4 output with $\tanh$ activations.
-- **Parameter Count:** 16 parameters (matching the QNN's 16 parameters).
-- **Optimizer:** Adam with learning rate $\eta = 0.01$ for 500 epochs.
+- **Input / Target:** 4-dimensional vector $\mathbf{x} = [1, 1, 1, 1] \to \mathbf{y} = [0, 0, 0, 0]$.
+- **Architecture:** 4 input $\to$ 2 bottleneck $\to$ 4 output with $\tanh$ activations (16 parameters).
+- **Optimizer:** Adam with learning rate $\eta = 0.01$ for 500 epochs across **30 random seeds**.
 - **Cost Function:** Mean Squared Error (MSE) loss normalized to $[0, 1]$.
 
 ---
