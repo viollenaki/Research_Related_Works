@@ -33,3 +33,10 @@ for cand in XSLT_CANDIDATES:
     if os.path.exists(cand):
         XSLT_PATH = cand
         break
+
+if XSLT_PATH:
+    xslt_doc = etree.parse(XSLT_PATH)
+    transform = etree.XSLT(xslt_doc)
+else:
+    transform = None
+    print("Warning: MML2OMML.XSL not found. Native OMML math will use fallback text formatting.")
