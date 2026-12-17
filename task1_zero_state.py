@@ -108,6 +108,31 @@ _COMPILED_STEP_CACHE = {}
 _COMPILED_SCAN_CACHE = {}
 
 
+def _get_compiled_step(cost_fn, optimizer_name: str, learning_rate: float):
+    cache_key = (id(cost_fn), optimizer_name, float(learning_rate))
+    if cache_key in _COMPILED_STEP_CACHE:
+        return _COMPILED_STEP_CACHE[cache_key]
+
+    val_and_grad_fn = jax.value_and_grad(cost_fn)
+    if optimizer_name == "adam":
+        optimizer = optax.adam(learning_rate=learning_rate)
+    elif optimizer_name == "sgd":
+        optimizer = optax.sgd(learning_rate=learning_rate)
+    else:
+        raise ValueError(f"Unknown optimizer: {optimizer_name}")
+
+    @jax.jit
+    def update_step(w, opt_s):
+        loss_val, grads = val_and_grad_fn(w)
+        grad_norm = jnp.linalg.norm(grads)
+        updates, next_opt_s = optimizer.update(grads, opt_s, w)
+        next_w = optax.apply_updates(w, updates)
+        return next_w, next_opt_s, loss_val, grad_norm
+
+    _COMPILED_STEP_CACHE[cache_key] = (optimizer, update_step)
+    return optimizer, update_step
+
+
 def train_single_run(
     cost_fn,
     n_qubits: int,
