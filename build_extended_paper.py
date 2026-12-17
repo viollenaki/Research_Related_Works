@@ -124,3 +124,4 @@ with open(EXTENDED_PAPER_MD, "w", encoding="utf-8") as f:
 print(f"Created {EXTENDED_PAPER_MD}")
 
 compile_academic_note_docx(EXTENDED_PAPER_MD, EXTENDED_PAPER_DOCX)
+print(f"Compiled {EXTENDED_PAPER_DOCX}")
