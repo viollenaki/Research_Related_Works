@@ -21,3 +21,13 @@ import jax.numpy as jnp
 jax.config.update("jax_default_matmul_precision", "highest")
 import numpy as np
 from scipy import stats
+
+
+# ==============================================================================
+# 1. Pure-JAX Tensor Statevector & Density-Matrix Primitives
+# ==============================================================================
+
+_I2 = jnp.array([[1.0, 0.0], [0.0, 1.0]], dtype=jnp.complex64)
+_X2 = jnp.array([[0.0, 1.0], [1.0, 0.0]], dtype=jnp.complex64)
+_Y2 = jnp.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=jnp.complex64)
+_Z2 = jnp.array([[1.0, 0.0], [0.0, -1.0]], dtype=jnp.complex64)
