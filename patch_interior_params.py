@@ -70,3 +70,15 @@ def sample_interior_grad_variance(cost_fn, n_params: int, param_idx: int, n_samp
         "param_idx": param_idx,
         "raw_g_fixed": g_int.tolist(),
     }
+
+
+def get_interior_param_idx(family: str, n_qubits: int, n_layers: int) -> int:
+    mid_l = n_layers // 2
+    if family == "tfim":
+        # Pick the first RX gate in the middle layer (always active)
+        per_layer = 2 * n_qubits - 1
+        return mid_l * per_layer + (n_qubits - 1)
+    elif family == "random_pauli":
+        per_layer = 2 * n_qubits
+        return mid_l * per_layer
+    return 0
