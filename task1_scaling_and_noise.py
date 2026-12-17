@@ -349,3 +349,37 @@ def _pauli_op(n_qubits: int, op_map: Dict[int, str]) -> np.ndarray:
         "Z": np.array([[1, 0], [0, -1]], dtype=np.complex128),
     }
     return _kron_list([paulis[op_map.get(i, "I")] for i in range(n_qubits)])
+
+
+def get_family_generators(family: str, n_qubits: int) -> List[np.ndarray]:
+    gens = []
+    if family == "hea":
+        for i in range(n_qubits):
+            gens.append(1j * _pauli_op(n_qubits, {i: "Y"}))
+            gens.append(1j * _pauli_op(n_qubits, {i: "Z"}))
+        for i in range(n_qubits):
+            j = (i + 1) % n_qubits
+            cnot_h = (_pauli_op(n_qubits, {}) - _pauli_op(n_qubits, {i: "Z"}) - _pauli_op(n_qubits, {j: "X"}) + _pauli_op(n_qubits, {i: "Z", j: "X"}))
+            gens.append(1j * cnot_h)
+    elif family == "random_pauli":
+        axes = get_random_pauli_axes(n_qubits, 2)
+        names = ["X", "Y", "Z"]
+        for l in range(2):
+            for i in range(n_qubits):
+                gens.append(1j * _pauli_op(n_qubits, {i: names[int(axes[l, i, 0])]}))
+                gens.append(1j * _pauli_op(n_qubits, {i: names[int(axes[l, i, 1])]}))
+        for i in range(n_qubits):
+            j = (i + 1) % n_qubits
+            cz_h = (_pauli_op(n_qubits, {}) - _pauli_op(n_qubits, {i: "Z"}) - _pauli_op(n_qubits, {j: "Z"}) + _pauli_op(n_qubits, {i: "Z", j: "Z"}))
+            gens.append(1j * cz_h)
+    elif family == "tfim":
+        for i in range(n_qubits - 1):
+            gens.append(1j * _pauli_op(n_qubits, {i: "Z", i + 1: "Z"}))
+        for i in range(n_qubits):
+            gens.append(1j * _pauli_op(n_qubits, {i: "X"}))
+    elif family == "symmetry":
+        sum_x = sum(_pauli_op(n_qubits, {i: "X"}) for i in range(n_qubits))
+        sum_y = sum(_pauli_op(n_qubits, {i: "Y"}) for i in range(n_qubits))
+        sum_zz = sum(_pauli_op(n_qubits, {i: "Z", j: "Z"}) for i in range(n_qubits) for j in range(i + 1, n_qubits))
+        gens = [1j * sum_x, 1j * sum_y, 1j * sum_zz]
+    return gens
