@@ -34,3 +34,14 @@ def set_academic_style():
         "legend.fancybox": False,
         "figure.autolayout": False,
     })
+
+if __name__ == "__main__":
+    set_academic_style()
+    fig, ax = plt.subplots(figsize=(3.5, 2.5))
+    ax.plot([1, 2, 3], [4, 5, 6], label="Test")
+    ax.set_xlabel("X Label ($x$)")
+    ax.set_ylabel("Y Label ($y$)")
+    ax.legend()
+    plt.savefig("test_style.pdf")
+    plt.close()
+    print("Academic style configured and test_style.pdf generated successfully!")
