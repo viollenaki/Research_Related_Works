@@ -35,9 +35,3 @@
 
 ---
 
-## Central Scientific Discoveries (Summary for Paper Abstract & Intro)
-
-1. **The Barren Desert Phenomenon:** Under random initialization with global cost, initial gradient variance decays exponentially with system size $\mathcal{O}(2^{-n})$, leaving the Adam optimizer stuck in a flat plateau with initial gradients under $0.009$, delaying convergence to Epoch 140 (compared to Epoch 15 for a classical network).
-2. **The Local Minimum Trap (Anschuetz & Kiani Effect):** While local cost functions mathematically prevent vanishing gradient variance in shallow circuits ($\mathcal{O}(1/n)$), they create suboptimal local minima traps. In our 4-qubit test, Local Random got permanently stuck at $C_L = 0.25$ (where 3 qubits reach $|0\rangle$ and 1 qubit stays at $|1\rangle$), triggering the barren plateau condition at Epoch 364.
-3. **Identity-Guided Escape:** Initializing parameters with Narrow Gaussian ($\sigma = 0.1$) or Near-Identity ($\sigma = 0.01$) keeps the circuit within a perturbative neighborhood of the identity operation, escaping Haar-random measure concentration and achieving instant convergence ($C < 0.1$ at Epoch 1).
-4. **The Physical Shot Noise Floor:** Physical measurement limitation ($N_{shots}=1000$) introduces statistical uncertainty $\sigma_{shot} \approx 0.0316$. When barren plateaus suppress gradients below this floor, quantum hardware receives pure noise, rendering parameter-shift optimization physically impossible.
