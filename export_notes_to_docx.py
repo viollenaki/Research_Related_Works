@@ -484,3 +484,12 @@ def compile_academic_note_docx(md_path, docx_path):
 
     doc.save(docx_path)
     print(f"Generated Two-Column Paper DOCX: {docx_path}")
+
+def convert_all():
+    notes_dir = os.path.join(SCRIPT_DIR, "notes")
+    for f in sorted(os.listdir(notes_dir)):
+        if f.endswith(".md"):
+            base = os.path.splitext(f)[0]
+            md_file = os.path.join(notes_dir, f)
+            docx_file = os.path.join(notes_dir, f"{base}.docx")
+            compile_academic_note_docx(md_file, docx_file)
