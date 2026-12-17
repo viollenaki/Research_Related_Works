@@ -104,6 +104,10 @@ def initialize_weights(key: jax.random.PRNGKey, shape: Tuple[int, ...], strategy
         raise ValueError(f"Unknown strategy: {strategy}")
 
 
+_COMPILED_STEP_CACHE = {}
+_COMPILED_SCAN_CACHE = {}
+
+
 def train_single_run(
     cost_fn,
     n_qubits: int,
