@@ -126,3 +126,82 @@ def set_two_columns(section, col_num=2, col_space_dxa=360):
     else:
         new_cols = parse_xml(f'<w:cols {nsdecls("w")} w:num="{col_num}" w:space="{col_space_dxa}"/>')
         sectPr.append(new_cols)
+
+def render_paper_style_table(doc, table_lines):
+    """Renders table matching Table 1 of Akbar Sharipov's paper (Times New Roman, 8-8.5pt, clean borders).
+    For wide tables (more than 4 columns), automatically spans full page width (single-column section)
+    and then smoothly resumes two-column layout.
+    """
+    rows_data = []
+    for line in table_lines:
+        cells = [c.strip() for c in line.split("|")[1:-1]]
+        if all(re.match(r"^:?-+:?$", c) for c in cells if c):
+            continue
+        rows_data.append(cells)
+
+    if not rows_data:
+        return
+
+    n_rows = len(rows_data)
+    n_cols = max(len(r) for r in rows_data)
+
+    is_wide = (n_cols > 4)
+
+    # For wide tables, create a continuous single-column section spanning both columns
+    if is_wide:
+        sec_table = doc.add_section(WD_SECTION_START.CONTINUOUS)
+        sec_table.top_margin = Pt(54)
+        sec_table.bottom_margin = Pt(54)
+        sec_table.left_margin = Pt(54)
+        sec_table.right_margin = Pt(54)
+        set_two_columns(sec_table, col_num=1)
+
+    table = doc.add_table(rows=n_rows, cols=n_cols)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = True
+
+    tblPr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+        f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+        f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="E0E0E0"/>'
+        f'<w:left w:val="none"/>'
+        f'<w:right w:val="none"/>'
+        f'<w:insideV w:val="none"/>'
+        f'</w:tblBorders>'
+    )
+    tblPr.append(borders)
+
+    for row_idx, r_data in enumerate(rows_data):
+        row = table.rows[row_idx]
+        is_header = (row_idx == 0)
+
+        for col_idx in range(n_cols):
+            cell = row.cells[col_idx]
+            val = r_data[col_idx] if col_idx < len(r_data) else ""
+            cell.text = ""
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER if is_header else WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.space_before = Pt(2)
+            p.paragraph_format.space_after = Pt(2)
+
+            if is_header:
+                # Shading for header
+                tcPr = cell._tc.get_or_add_tcPr()
+                shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="F4F4F4"/>')
+                tcPr.append(shd)
+
+            add_mixed_text_and_math(p, val, base_font_size=8.5 if is_header else 8.0, default_bold=is_header)
+
+    p_after = doc.add_paragraph()
+    p_after.paragraph_format.space_after = Pt(4)
+
+    # Resume 2 columns if we broke out for a wide table
+    if is_wide:
+        sec_resume = doc.add_section(WD_SECTION_START.CONTINUOUS)
+        sec_resume.top_margin = Pt(54)
+        sec_resume.bottom_margin = Pt(54)
+        sec_resume.left_margin = Pt(54)
+        sec_resume.right_margin = Pt(54)
+        set_two_columns(sec_resume, col_num=2, col_space_dxa=360)
