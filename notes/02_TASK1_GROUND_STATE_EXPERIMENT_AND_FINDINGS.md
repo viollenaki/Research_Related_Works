@@ -47,3 +47,11 @@
 - **Mann–Whitney U Tests (Holm–Bonferroni corrected, $n=8, L=4$):** All initialization comparisons (`Random` vs `Near-Identity` and `Narrow Gaussian`) are highly significant ($p_{\text{Holm}} \le 2.9 \times 10^{-23}$).
 - **Multi-Factor OLS Regression ($R^2 = 0.6233$):** $\log_{10}\mathrm{Var}$ decreases with `n_qubits` ($-0.7116$), `n_layers` ($-0.0619$), and `noise_pct` ($-1.2751$), while increasing with `n_x_local` ($+0.3323$) and `n_x_struct` ($+0.3719$).
 
+### B. Noise-Induced Barren Plateaus & Critical Depth ($N_{\mathrm{shots}}=1000$ Floor $\sigma_{\hat{g}} = 0.0224$)
+- **Depolarizing 0.5% (Local):** $\beta = 0.2658$ ($L_{\mathrm{crit}}=32$) at $n=6$; $\beta = 0.3863$ ($L_{\mathrm{crit}}=16$) at $n=8$; $\beta = 1.0092$ ($L_{\mathrm{crit}}=4$) at $n=10$.
+- **Depolarizing 1.0% (Local):** $\beta = 0.3506$ ($L_{\mathrm{crit}}=32$) at $n=4$; $\beta = 0.5036$ ($L_{\mathrm{crit}}=16$) at $n=6$; $\beta = 0.7043$ ($L_{\mathrm{crit}}=4$) at $n=8$; $\beta = 1.4018$ ($L_{\mathrm{crit}}=4$) at $n=10$.
+- **Amplitude Damping 1.0% (Local):** roughly half the decay rate of depolarizing ($\beta = 0.2662, L_{\mathrm{crit}}=32$ at $n=6$; $\beta = 0.3891, L_{\mathrm{crit}}=16$ at $n=8$).
+- **Superconducting Hardware Model (Local):** $L_{\mathrm{crit}} = 32$ ($n=6$), $L_{\mathrm{crit}} = 16$ ($n=8$), $L_{\mathrm{crit}} = 4$ ($n=10$); for Global Cost at $n=8, 10$, gradients drop below the shot-noise floor immediately at **$L_{\mathrm{crit}} = 1$**.
+
+---
+
