@@ -259,51 +259,60 @@ def train_single_run(
     convergence_threshold: float = 0.1,
     rolling_window: int = 20,
     shots: Optional[int] = 1000,
+    optimizer_name: str = "adam",
     verbose: bool = False
 ) -> Dict[str, Any]:
     """
-    Executes a single 500-epoch training run with finite shot noise and parameter-shift gradients.
+    Executes a single 500-epoch training run with finite shot noise (or exact) and parameter-shift gradients.
     """
     key = jax.random.PRNGKey(seed)
+    key_init, key_scan = jax.random.split(key)
     weights_shape = (n_layers, n_qubits, 3)
-    weights = initialize_weights(key, weights_shape, strategy)
+    weights = initialize_weights(key_init, weights_shape, strategy)
 
-    val_and_grad_fn = jax.value_and_grad(cost_fn)
-    optimizer = optax.adam(learning_rate=learning_rate)
-    opt_state = optimizer.init(weights)
+    t_start = time.time()
 
-    @jax.jit
-    def update_step(w, opt_s):
-        loss_val, grads = val_and_grad_fn(w)
-        grad_norm = jnp.linalg.norm(grads)
-        updates, next_opt_s = optimizer.update(grads, opt_s, w)
-        next_w = optax.apply_updates(w, updates)
-        return next_w, next_opt_s, loss_val, grad_norm
+    if not verbose and epochs >= 20:
+        optimizer, run_scan = _get_compiled_scan_runner(
+            n_qubits=n_qubits,
+            n_layers=n_layers,
+            cost_type=cost_type,
+            shots=shots,
+            optimizer_name=optimizer_name,
+            learning_rate=learning_rate,
+            epochs=epochs,
+        )
+        opt_state = optimizer.init(weights)
+        losses_arr, grad_norms_arr = run_scan(weights, opt_state, key_scan)
+        losses_arr.block_until_ready()
+        losses = [float(x) for x in np.asarray(losses_arr)]
+        grad_norms = [float(x) for x in np.asarray(grad_norms_arr)]
+    else:
+        optimizer, update_step = _get_compiled_step(cost_fn, optimizer_name, learning_rate)
+        opt_state = optimizer.init(weights)
+        losses = []
+        grad_norms = []
+        for epoch in range(1, epochs + 1):
+            weights, opt_state, loss_val, grad_norm = update_step(weights, opt_state)
+            losses.append(float(loss_val))
+            grad_norms.append(float(grad_norm))
+            if verbose and (epoch == 1 or epoch % 50 == 0 or epoch == epochs):
+                win = max(0, epoch - rolling_window)
+                rg = float(np.mean(grad_norms[win:epoch]))
+                print(f"  [Epoch {epoch:3d}/{epochs}] Loss: {losses[-1]:.4f} | "
+                      f"Grad Norm: {grad_norms[-1]:.5f} | Rolling Grad: {rg:.5f}")
 
-    losses: List[float] = []
-    grad_norms: List[float] = []
     rolling_grad_norms: List[float] = []
-
     consecutive_plateau_epochs = 0
     entered_plateau = False
     plateau_epoch: Optional[int] = None
     convergence_epoch: Optional[int] = None
 
-    t_start = time.time()
-
     for epoch in range(1, epochs + 1):
-        weights, opt_state, loss_val, grad_norm = update_step(weights, opt_state)
-        l_f = float(loss_val)
-        g_f = float(grad_norm)
-
-        losses.append(l_f)
-        grad_norms.append(g_f)
-
         window_start = max(0, epoch - rolling_window)
         current_rolling_grad = float(np.mean(grad_norms[window_start:epoch]))
         rolling_grad_norms.append(current_rolling_grad)
 
-        # Barren Plateau Trigger check (rolling average over last 20 epochs < 0.001)
         if current_rolling_grad < plateau_threshold:
             consecutive_plateau_epochs += 1
             if consecutive_plateau_epochs > plateau_patience and not entered_plateau:
@@ -312,16 +321,8 @@ def train_single_run(
         else:
             consecutive_plateau_epochs = 0
 
-        # Convergence Metric check
-        if l_f < convergence_threshold and convergence_epoch is None:
+        if losses[epoch - 1] < convergence_threshold and convergence_epoch is None:
             convergence_epoch = epoch
-
-        if verbose and (epoch == 1 or epoch % 50 == 0 or epoch == epochs):
-            print(f"  [Epoch {epoch:3d}/{epochs}] Loss: {l_f:.4f} | "
-                  f"Grad Norm: {g_f:.5f} | "
-                  f"Rolling Grad: {current_rolling_grad:.5f} | "
-                  f"Plateau: {entered_plateau} | "
-                  f"Converged: {convergence_epoch is not None}")
 
     run_duration = time.time() - t_start
 
@@ -329,6 +330,8 @@ def train_single_run(
         "n_qubits": n_qubits,
         "n_layers": n_layers,
         "shots": shots,
+        "optimizer": optimizer_name,
+        "learning_rate": learning_rate,
         "cost_type": cost_type,
         "strategy": strategy,
         "seed": seed,
