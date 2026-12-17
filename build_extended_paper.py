@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""
+Build Extended Paper: Merges Sections 1 & 2 from Akbar Sharipov's paper
+with the completed Section 3: Empirical Results (Task 1: Ground-State Learning,
+30-seed trajectories, SGD sensitivity, 4-16 qubit scaling, DLA, and Noise).
+"""
+
+import os
+from export_notes_to_docx import compile_academic_note_docx
