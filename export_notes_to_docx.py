@@ -51,3 +51,17 @@ def preprocess_latex(latex_str: str) -> str:
     s = s.replace(r"\bar{j}", r"j")
     s = s.replace(r"\dagger", r"^{\dagger}")
     return s
+
+def get_omml_element(latex_str: str, is_display: bool = False):
+    """Converts a LaTeX math string into a native Word OMML XML element."""
+    clean_tex = preprocess_latex(latex_str)
+    mml_str = latex_to_mathml(clean_tex)
+    mml_tree = etree.fromstring(mml_str)
+    omml_tree = transform(mml_tree)
+    omml_str = etree.tostring(omml_tree, encoding="unicode")
+    
+    if is_display:
+        xml = f'<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">{omml_str}</m:oMathPara>'
+    else:
+        xml = omml_str
+    return parse_xml(xml)
