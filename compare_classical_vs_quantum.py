@@ -110,13 +110,42 @@ def train_classical_run(seed=42, strategy="random", epochs=500, lr=0.01):
     }
 
 if __name__ == "__main__":
-    print("Testing Classical Neural Network baseline across 3 strategies...")
+    print("Testing Classical Neural Network baseline across 3 strategies (30 seeds)...")
+    np.random.seed(2026)
+    seeds = [int(s) for s in np.random.choice(range(10000, 99999), size=30, replace=False)]
+
     results = {}
+    # Keep seed=42 single-run keys for backward compatibility with existing plot scripts
     for strat in ["random", "near_identity", "narrow_gaussian"]:
         res = train_classical_run(seed=42, strategy=strat)
         results[strat] = res
-        print(f"Classical ({strat}): Initial Loss: {res['initial_loss']:.4f} | Initial Grad: {res['epoch_1_grad_norm']:.4f} | Conv Epoch: {res['convergence_epoch']} | Final Loss: {res['final_loss']:.6f}")
-        
+        print(f"Classical Seed=42 ({strat}): Initial Loss: {res['initial_loss']:.4f} | Initial Grad: {res['epoch_1_grad_norm']:.4f} | Conv Epoch: {res['convergence_epoch']} | Final Loss: {res['final_loss']:.6f}")
+
+    # Multi-seed (30 seeds) statistical runs
+    multi_runs = []
+    summary = {}
+    for strat in ["random", "near_identity", "narrow_gaussian"]:
+        strat_runs = []
+        for s in seeds:
+            r = train_classical_run(seed=s, strategy=strat)
+            strat_runs.append(r)
+            multi_runs.append(r)
+        conv_eps = [r["convergence_epoch"] for r in strat_runs if r["convergence_epoch"] is not None]
+        summary[strat] = {
+            "n_seeds": len(seeds),
+            "mean_initial_loss": float(np.mean([r["initial_loss"] for r in strat_runs])),
+            "mean_ep1_grad": float(np.mean([r["epoch_1_grad_norm"] for r in strat_runs])),
+            "std_ep1_grad": float(np.std([r["epoch_1_grad_norm"] for r in strat_runs])),
+            "mean_final_loss": float(np.mean([r["final_loss"] for r in strat_runs])),
+            "convergence_rate_pct": float(100.0 * len(conv_eps) / len(seeds)),
+            "mean_conv_epoch": float(np.mean(conv_eps)) if conv_eps else None,
+            "std_conv_epoch": float(np.std(conv_eps)) if conv_eps else None,
+        }
+        print(f"Classical 30-seed ({strat}): Conv Rate={summary[strat]['convergence_rate_pct']:.1f}% | Mean Conv Ep={summary[strat]['mean_conv_epoch']} | Mean Ep1 Grad={summary[strat]['mean_ep1_grad']:.4f}")
+
+    results["multi_seed_summary"] = summary
+    results["multi_seed_runs"] = multi_runs
+
     with open("classical_baseline_results.json", "w") as f:
         json.dump(results, f, indent=2)
     print("Saved classical_baseline_results.json")
