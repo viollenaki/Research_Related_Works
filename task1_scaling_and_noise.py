@@ -71,3 +71,11 @@ def apply_cnot_sv(psi: jnp.ndarray, ctrl: int, tgt: int, n_qubits: int) -> jnp.n
     p_flat = p_t.reshape(2, 2, -1)
     out = jnp.stack([p_flat[0], p_flat[1, ::-1, :]], axis=0).reshape((2, 2) + rest_shape)
     return jnp.transpose(out, inv_perm)
+
+
+def apply_cz_sv(psi: jnp.ndarray, q1: int, q2: int, n_qubits: int) -> jnp.ndarray:
+    perm = [q1, q2] + [i for i in range(n_qubits) if i not in (q1, q2)]
+    inv_perm = np.argsort(perm).tolist()
+    p_t = jnp.transpose(psi, perm)
+    phases = jnp.array([[1.0, 1.0], [1.0, -1.0]], dtype=jnp.complex64).reshape((2, 2) + (1,) * (n_qubits - 2))
+    return jnp.transpose(p_t * phases, inv_perm)
