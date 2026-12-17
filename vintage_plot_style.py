@@ -68,3 +68,10 @@ def draftsman_line(x, y, jitter=0.002):
     random_drift = np.cumsum(np.random.normal(0, jitter, n))
     random_drift -= (random_drift[0] + (random_drift[-1] - random_drift[0]) * np.linspace(0, 1, n))
     return y + random_drift
+
+def format_vintage_legend(ax, loc='upper right'):
+    leg = ax.legend(loc=loc, frameon=True, fancybox=False, fontsize=8)
+    if leg:
+        leg.get_frame().set_facecolor("#ffffff")
+        leg.get_frame().set_edgecolor(INK_BLACK)
+        leg.get_frame().set_linewidth(0.8)
