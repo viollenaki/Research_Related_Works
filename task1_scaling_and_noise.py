@@ -61,3 +61,13 @@ def apply_1q_sv(psi: jnp.ndarray, gate: jnp.ndarray, wire: int, n_qubits: int) -
     psi_t = jnp.moveaxis(psi, wire, 0).reshape(2, -1)
     out = jnp.matmul(gate, psi_t).reshape((2,) + tuple(2 for _ in range(n_qubits - 1)))
     return jnp.moveaxis(out, 0, wire)
+
+
+def apply_cnot_sv(psi: jnp.ndarray, ctrl: int, tgt: int, n_qubits: int) -> jnp.ndarray:
+    perm = [ctrl, tgt] + [i for i in range(n_qubits) if i not in (ctrl, tgt)]
+    inv_perm = np.argsort(perm).tolist()
+    p_t = jnp.transpose(psi, perm)
+    rest_shape = p_t.shape[2:]
+    p_flat = p_t.reshape(2, 2, -1)
+    out = jnp.stack([p_flat[0], p_flat[1, ::-1, :]], axis=0).reshape((2, 2) + rest_shape)
+    return jnp.transpose(out, inv_perm)
