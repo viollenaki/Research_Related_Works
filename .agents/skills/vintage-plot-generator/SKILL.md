@@ -77,3 +77,8 @@ plt.close()
 
 ---
 
+## 3. Standard CLI Execution in WSL
+
+```bash
+wsl -d Ubuntu-24.04 bash -c "cd /mnt/c/Users/tanak/Desktop/Research_Related_Works && source quantum_env/bin/activate && python3 generate_vintage_figures.py"
+```
