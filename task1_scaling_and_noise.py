@@ -55,3 +55,9 @@ def pauli_rot_mat(theta, axis_idx):
     """Selects RX (0), RY (1), or RZ (2) cleanly inside jax.lax.scan."""
     mats = jnp.stack([rx_mat(theta), ry_mat(theta), rz_mat(theta)], axis=0)
     return mats[axis_idx]
+
+
+def apply_1q_sv(psi: jnp.ndarray, gate: jnp.ndarray, wire: int, n_qubits: int) -> jnp.ndarray:
+    psi_t = jnp.moveaxis(psi, wire, 0).reshape(2, -1)
+    out = jnp.matmul(gate, psi_t).reshape((2,) + tuple(2 for _ in range(n_qubits - 1)))
+    return jnp.moveaxis(out, 0, wire)
