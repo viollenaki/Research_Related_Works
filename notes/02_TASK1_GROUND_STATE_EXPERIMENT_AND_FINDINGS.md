@@ -64,3 +64,12 @@
 
 ---
 
+## 5. Generated Publication Assets
+- **LaTeX Tables (`academic_tables/`):** `table1_task1_benchmarks.tex`, `table2_classical_vs_quantum.tex`, `table3_shots_hardware_accuracy.tex`, `table4_dla_scaling.tex`, `table5_noisy_critical_depth.tex`.
+- **Vintage Journal Figures (`vintage_figures/` & `figures/`):**
+  - `fig1_barren_plateau_vintage` (4–16 qubit empirical scaling across circuit families)
+  - `fig2_loss_trajectories_vintage` (30-seed mean $\pm$ SD trajectories + trapped seed)
+  - `fig3_hatched_bars_vintage` (30-seed convergence epochs & trap rates)
+  - `fig4_classical_vs_quantum_vintage` (30-seed Classical MLP vs QNN)
+  - `fig5_dla_vs_variance_vintage` (DLA dimension vs gradient variance, $\rho = -0.79$)
+  - `fig6_noisy_critical_depth_vintage` (Noise-induced depth decay vs 1000-shot SNR floor)
