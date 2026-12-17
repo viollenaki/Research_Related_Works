@@ -80,3 +80,5 @@ Use standard sections:
 ### Step 4: Convert to Word Document (`notes/XX_<TOPIC>.docx`)
 Run `python3 export_notes_to_docx.py` to produce the matching visual `.docx` file.
 
+### Step 5: Update Master Index
+Update `notes/00_RESEARCH_OVERVIEW_AND_INDEX.md` and rebuild its `.docx` equivalent.
