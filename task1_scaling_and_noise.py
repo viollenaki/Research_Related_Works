@@ -79,3 +79,13 @@ def apply_cz_sv(psi: jnp.ndarray, q1: int, q2: int, n_qubits: int) -> jnp.ndarra
     p_t = jnp.transpose(psi, perm)
     phases = jnp.array([[1.0, 1.0], [1.0, -1.0]], dtype=jnp.complex64).reshape((2, 2) + (1,) * (n_qubits - 2))
     return jnp.transpose(p_t * phases, inv_perm)
+
+
+def apply_zz_sv(psi: jnp.ndarray, q1: int, q2: int, theta, n_qubits: int) -> jnp.ndarray:
+    perm = [q1, q2] + [i for i in range(n_qubits) if i not in (q1, q2)]
+    inv_perm = np.argsort(perm).tolist()
+    p_t = jnp.transpose(psi, perm)
+    em = jnp.exp(-0.5j * theta)
+    ep = jnp.exp(0.5j * theta)
+    phases = jnp.array([[em, ep], [ep, em]], dtype=jnp.complex64).reshape((2, 2) + (1,) * (n_qubits - 2))
+    return jnp.transpose(p_t * phases, inv_perm)
