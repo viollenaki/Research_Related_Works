@@ -178,3 +178,14 @@ def get_random_pauli_axes(n_qubits: int, n_layers: int, seed: int = 12345) -> np
         for i in range(n_qubits):
             axes[l, i] = rng.choice([0, 1, 2], size=2, replace=False)
     return axes
+
+
+def get_param_count(family: str, n_qubits: int, n_layers: int) -> int:
+    if family in ("hea", "random_pauli"):
+        return n_layers * n_qubits * 2
+    elif family == "tfim":
+        return n_layers * (2 * n_qubits - 1)
+    elif family == "symmetry":
+        return n_layers * 3
+    else:
+        raise ValueError(f"Unknown family: {family}")
