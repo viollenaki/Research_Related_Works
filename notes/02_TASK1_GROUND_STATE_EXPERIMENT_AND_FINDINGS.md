@@ -27,3 +27,9 @@
 | **G-Rand-Shots** | Global | Random | 1000 | $0.9290$ | $0.1445 \pm 0.0819$ | **100.0%** (30/30) | $137.2 \pm 34.6$ | None (Noise floor) | $0.0002$ |
 | **L-Rand-Shots** | Local | Random | 1000 | $0.4926$ | $0.1587 \pm 0.0525$ | **63.3%** (19/30) | $191.1 \pm 82.8$ | None (Noise floor) | **$0.0826$ (11/30 Trapped)** |
 
+### B. Plain SGD Sensitivity Check (15 Seeds, $\eta = 0.05$)
+- **Global Random (SGD):** $86.7\%$ ($13/15$) converged; mean conv. epoch $266.5 \pm 99.9$; mean final loss $0.0522$.
+- **Local Random (SGD):** Only **$13.3\%$ ($2/15$) converged**; **$13/15$ ($86.7\%$) trapped** in local minima with mean final loss $0.2173 \pm 0.0979$. This confirms that the local-cost trap is topological and not an Adam artifact.
+
+---
+
