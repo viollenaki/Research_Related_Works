@@ -737,3 +737,121 @@ def run_noiseless_scaling(n_samples: int = 400) -> Dict[str, Any]:
         "init_comparison": init_records,
         "init_raw_n8": init_raw,
     }
+
+
+def run_noisy_experiments(n_samples_small: int = 120, n_samples_large: int = 60) -> Dict[str, Any]:
+    print("\n" + "=" * 70)
+    print(">>> 3. NOISY SIMULATIONS & CRITICAL DEPTH (Wang et al., 2021) <<<")
+    print("=" * 70)
+
+    noise_configs = [
+        ("depolarizing", 0.001, "Depol 0.1%"),
+        ("depolarizing", 0.005, "Depol 0.5%"),
+        ("depolarizing", 0.010, "Depol 1.0%"),
+        ("amplitude_damping", 0.001, "AmpDamp 0.1%"),
+        ("amplitude_damping", 0.005, "AmpDamp 0.5%"),
+        ("amplitude_damping", 0.010, "AmpDamp 1.0%"),
+        ("hardware", 1.0, "Superconducting Hardware"),
+    ]
+    shot_noise_floor = 1.0 / math.sqrt(2.0 * 1000.0)
+
+    noisy_records = []
+    critical_depths = []
+    depth_decay_fits = []
+
+    qubit_list = [4, 6, 8, 10]
+    depth_grid = [1, 2, 4, 8, 16, 32]
+
+    noisy_ckpt_path = "task1_noisy_partial.json"
+    completed_curves = {}
+    if os.path.exists(noisy_ckpt_path):
+        try:
+            with open(noisy_ckpt_path, "r", encoding="utf-8") as f:
+                prev = json.load(f)
+                noisy_records = prev.get("records", [])
+                depth_decay_fits = prev.get("depth_decay_fits", [])
+                critical_depths = prev.get("critical_depths", [])
+                for item in depth_decay_fits:
+                    completed_curves[(item["noise_type"], float(item["strength"]), item["cost_type"], int(item["n_qubits"]))] = True
+            print(f"Resumed noisy checkpoint: {len(completed_curves)} curves already completed.")
+        except Exception:
+            pass
+
+    for noise_type, strength, label in noise_configs:
+        for cost_type in ["local", "global"]:
+            for n in qubit_list:
+                if (noise_type, float(strength), cost_type, int(n)) in completed_curves:
+                    continue
+                n_samp = 16 if n == 10 else (40 if n == 8 else 80)
+                bs = 4 if n == 10 else (10 if n == 8 else 20)
+                depths_for_n = [1, 2, 4, 8] if n == 10 else depth_grid
+
+                vars_l = []
+                used_depths = []
+                crit_depth = None
+
+                for L in depths_for_n:
+                    t0 = time.time()
+                    cost_fn = build_dm_cost_fn("hea", n, L, cost_type, noise_type, strength)
+                    n_p = get_param_count("hea", n, L)
+                    res = sample_grad_variance(cost_fn, n_p, n_samples=n_samp, seed=7000 + n * 10 + L, batch_size=bs)
+                    dt = time.time() - t0
+                    mean_norm = res["mean_grad_norm"]
+                    vars_l.append(res["var_fixed"])
+                    used_depths.append(L)
+
+                    if crit_depth is None and mean_norm < shot_noise_floor:
+                        crit_depth = L
+
+                    noisy_records.append({
+                        "noise_type": noise_type,
+                        "strength": strength,
+                        "label": label,
+                        "cost_type": cost_type,
+                        "n_qubits": n,
+                        "n_layers": L,
+                        "var_fixed": res["var_fixed"],
+                        "mean_abs_grad": res["mean_abs_grad"],
+                        "mean_grad_norm": mean_norm,
+                        "below_shot_floor": bool(mean_norm < shot_noise_floor),
+                        "time_s": round(dt, 2),
+                    })
+                    jax.clear_caches()
+
+                L_arr = np.array(used_depths, dtype=float)
+                y_log = np.log(np.maximum(np.array(vars_l, dtype=float), 1e-30))
+                slope, intercept, r_val, _, _ = stats.linregress(L_arr, y_log)
+                beta = -float(slope)
+
+                depth_decay_fits.append({
+                    "noise_type": noise_type,
+                    "strength": strength,
+                    "label": label,
+                    "cost_type": cost_type,
+                    "n_qubits": n,
+                    "beta_decay_rate": beta,
+                    "r_squared": float(r_val ** 2),
+                    "critical_depth_L": crit_depth,
+                })
+                critical_depths.append({
+                    "label": label,
+                    "cost_type": cost_type,
+                    "n_qubits": n,
+                    "critical_depth_L": crit_depth,
+                    "beta": round(beta, 4),
+                })
+                print(f"  [{label:24s} | {cost_type:6s}] n={n:2d} -> beta={beta:.4f} (R^2={r_val**2:.3f}), L_crit={crit_depth}")
+                with open(noisy_ckpt_path, "w", encoding="utf-8") as f:
+                    json.dump({
+                        "shot_noise_floor": shot_noise_floor,
+                        "records": noisy_records,
+                        "depth_decay_fits": depth_decay_fits,
+                        "critical_depths": critical_depths,
+                    }, f)
+
+    return {
+        "shot_noise_floor": shot_noise_floor,
+        "records": noisy_records,
+        "depth_decay_fits": depth_decay_fits,
+        "critical_depths": critical_depths,
+    }
