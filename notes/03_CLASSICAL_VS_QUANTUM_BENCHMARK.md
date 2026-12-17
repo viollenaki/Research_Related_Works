@@ -35,16 +35,10 @@ We designed a classical Multi-Layer Perceptron (MLP) baseline matching the QNN:
 
 ### The "Bowling Green" vs. "Sahara Desert" Metaphor
 1. **Classical ML (The Bowling Green):**
-   - The weights shift the activations in Euclidean space.
-   - Even when randomly chosen, weights propagate a strong, consistent signal.
-   - The loss surface resembles a smooth, sloping green bowl: the ball rolls naturally down to the hole by **Epoch 15**.
-
+   - Weights shift activations in Euclidean space; random weights still carry a strong, directional gradient ($0.6734 \pm 0.2963$).
+   - The loss surface resembles a smooth sloping bowl: the ball reaches the minimum in **$8.8 \pm 8.7$ epochs** with 100% reliability.
 2. **Quantum ML (The Sahara Desert):**
-   - Unitary matrices act on a $2^4 = 16$-dimensional sphere.
-   - When angles are picked at random, the circuit uniformly scrambles the quantum state over this giant sphere.
-   - Overlap with any specific single state (like $|0000\rangle$) is nearly zero almost everywhere.
-   - The landscape is a flat, featureless desert where all directions look identical ($\|\nabla C\| \approx 0.0089$). The optimizer wanders randomly until **Epoch 140** before catching a slope.
-
+   - Unitary matrices act on a $2^n$-dimensional sphere. As $n$ grows from 4 to 16, gradient variance shrinks exponentially as $2^{-2.00 n}$ (down to $1.08 \times 10^{-10}$ at $n=16$).
+   - Even at 4 qubits, QNN Global takes **$139.9 \pm 35.1$ epochs** (~16× longer than the classical MLP).
 3. **The Local Cost Pitfall:**
-   - Attempting to fix the desert by evaluating qubits locally creates "potholes" (suboptimal minima) where 3 qubits succeed and 1 fails ($Loss = 0.25$).
-   - The classical model has no such trap for this task.
+   - Switching to a local cost $C_L$ helps shallow variance ($\alpha = 0.397$ at $L=2$), but creates suboptimal local "potholes" ($C_L = 0.25$ where 3 qubits align and 1 stays inverted), trapping **30% of Adam runs** and **86.7% of plain SGD runs**.
