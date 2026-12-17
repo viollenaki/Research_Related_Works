@@ -16,3 +16,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 import os
+
+# Base clean academic palette
+PAPER_COLOR = "#ffffff"
+INK_BLACK = "#1a1a1a"
+INK_DARK_BLUE = "#1a2c42"
+INK_DARK_RED = "#521818"
