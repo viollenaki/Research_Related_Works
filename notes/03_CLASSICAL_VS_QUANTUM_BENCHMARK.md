@@ -18,20 +18,6 @@ We designed a classical Multi-Layer Perceptron (MLP) baseline matching the QNN:
 
 ---
 
-## 3. Comparative Benchmark Table
-
-| Property / Metric | Classical Baseline (MLP) | Quantum Neural Network (Global) | Quantum Neural Network (Local) |
-| :--- | :--- | :--- | :--- |
-| **State Space Geometry** | Continuous Euclidean $\mathbb{R}^4$ | Complex Projective Hilbert $\mathbb{C}^{16}$ | Complex Projective Hilbert $\mathbb{C}^{16}$ |
-| **Initial Parameter Distribution** | Uniform $\mathcal{U}[-1, 1]$ | Haar-uniform $\mathcal{U}[0, 2\pi)$ | Haar-uniform $\mathcal{U}[0, 2\pi)$ |
-| **Initial Gradient Norm** | **`0.7785`** (Strong, directional) | **`0.0089`** (Suppressed ~87x) | `0.1170` (Moderate) |
-| **Convergence Epoch ($<0.1$)** | **Epoch 15** | **Epoch 140** (Delayed 10x) | **Never converges** |
-| **Final Loss ($t=500$)** | `0.000000` | `0.000000` | **`0.249999`** (Trapped) |
-| **Optimization Landscape** | Smooth parabolic bowl | Exponentially flat desert | Swamped with local traps |
-| **Barren Plateau Risk** | None ($\text{Var} \sim 1/d$) | Severe ($\text{Var} \sim 2^{-n}$) | Replaced by local minima |
-
----
-
 ## 4. Key Takeaways for Audience Presentation
 
 ### The "Bowling Green" vs. "Sahara Desert" Metaphor
