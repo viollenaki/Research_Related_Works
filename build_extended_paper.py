@@ -10,3 +10,6 @@ from export_notes_to_docx import compile_academic_note_docx
 
 EXTENDED_PAPER_MD = "PAPER_EXTENDED_TASK1.md"
 EXTENDED_PAPER_DOCX = "Why_Quantum_Neural_Networks_Are_Hard_to_Train_with_Section3.docx"
+
+with open("PAPER_EXTENDED_TASK1.md", "r", encoding="utf-8") as f:
+    old_text = f.read()
