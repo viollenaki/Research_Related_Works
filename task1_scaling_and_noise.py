@@ -587,3 +587,29 @@ def sample_grad_variance(
         "rand_param_idx": rand_idx,
         "raw_g_fixed": g_fixed.tolist(),
     }
+
+
+def fit_exponential_qubit_scaling(ns: List[int], vars_list: List[float], raw_samples_by_n: Dict[int, List[float]]):
+    x = np.array(ns, dtype=float)
+    y = np.log2(np.maximum(np.array(vars_list, dtype=float), 1e-30))
+    slope, intercept, r_val, p_val, std_err = stats.linregress(x, y)
+    alpha = -float(slope)
+
+    rng = np.random.RandomState(777)
+    alphas = []
+    for _ in range(1000):
+        boot_y = []
+        for n in ns:
+            arr = np.asarray(raw_samples_by_n[n])
+            idx = rng.randint(0, len(arr), size=len(arr))
+            boot_y.append(np.log2(max(np.var(arr[idx], ddof=1), 1e-30)))
+        s, _, _, _, _ = stats.linregress(x, np.array(boot_y))
+        alphas.append(-float(s))
+    a_low, a_high = np.percentile(alphas, [2.5, 97.5])
+    return {
+        "alpha": alpha,
+        "alpha_ci95_low": float(a_low),
+        "alpha_ci95_high": float(a_high),
+        "r_squared": float(r_val ** 2),
+        "intercept_log2": float(intercept),
+    }
