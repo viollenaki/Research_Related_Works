@@ -29,3 +29,32 @@ def apply_paper_texture_and_vignette(fig, ax, grain_strength=0.0, vignette_stren
     """
     fig.patch.set_facecolor("#ffffff")
     ax.set_facecolor("#ffffff")
+
+def setup_vintage_axes(ax, x_minor=True, y_minor=True):
+    """
+    Applies vintage journal frame:
+    ticks pointing inwards, complete outer box, minor ticks, clean grid.
+    """
+    ax.set_facecolor("#ffffff")
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color(INK_BLACK)
+        spine.set_linewidth(1.2)
+
+    ax.tick_params(
+        direction='in',
+        which='both',
+        top=True,
+        right=True,
+        colors=INK_BLACK,
+        labelsize=9
+    )
+    ax.tick_params(which='major', length=5, width=1.0)
+    ax.tick_params(which='minor', length=2.5, width=0.7)
+
+    if x_minor: ax.minorticks_on()
+    if y_minor: ax.minorticks_on()
+
+    # Subtle classical grid
+    ax.grid(True, which='major', color='#d0d0d0', linestyle='-', linewidth=0.5, alpha=0.6)
+    ax.grid(True, which='minor', color='#ebebeb', linestyle=':', linewidth=0.4, alpha=0.5)
