@@ -14,3 +14,16 @@
 
 ## 2. Quantitative Multi-Seed Empirical Results (30 Seeds, $n=4$)
 
+### A. Exact State-Vector & Finite-Shot ($N_{\mathrm{shots}}=1000$) Training Benchmarks
+
+| Configuration | Cost | Init Strategy | Shots | Ep 1 Loss | Ep 1 Grad Norm | Conv. Rate | Conv. Epoch ($C<0.1$) | Plateau Ep ($\bar{g}<10^{-3}$) | Final Loss ($t=500$) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **G-Rand-Exact** | Global | Random | Analytic | $0.9273$ | $0.1420 \pm 0.0823$ | **100.0%** (30/30) | $139.9 \pm 35.1$ | $316.0$ | $0.0000$ |
+| **G-Id-Exact** | Global | Near-Identity | Analytic | $0.0000$ | $0.0136 \pm 0.0034$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $87.1$ | $0.0000$ |
+| **G-Gauss-Exact** | Global | Narrow Gauss | Analytic | $0.0194$ | $0.1337 \pm 0.0334$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $127.0$ | $0.0000$ |
+| **L-Rand-Exact** | Local | Random | Analytic | $0.4911$ | $0.1583 \pm 0.0529$ | **70.0%** (21/30) | $201.5 \pm 92.0$ | $318.5$ | **$0.0708$ (9/30 Trapped)** |
+| **L-Id-Exact** | Local | Near-Identity | Analytic | $0.0000$ | $0.0096 \pm 0.0026$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $77.4$ | $0.0002$ |
+| **L-Gauss-Exact** | Local | Narrow Gauss | Analytic | $0.0134$ | $0.0939 \pm 0.0253$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $125.9$ | $0.0001$ |
+| **G-Rand-Shots** | Global | Random | 1000 | $0.9290$ | $0.1445 \pm 0.0819$ | **100.0%** (30/30) | $137.2 \pm 34.6$ | None (Noise floor) | $0.0002$ |
+| **L-Rand-Shots** | Local | Random | 1000 | $0.4926$ | $0.1587 \pm 0.0525$ | **63.3%** (19/30) | $191.1 \pm 82.8$ | None (Noise floor) | **$0.0826$ (11/30 Trapped)** |
+
