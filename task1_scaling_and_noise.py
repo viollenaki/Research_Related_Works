@@ -89,3 +89,16 @@ def apply_zz_sv(psi: jnp.ndarray, q1: int, q2: int, theta, n_qubits: int) -> jnp
     ep = jnp.exp(0.5j * theta)
     phases = jnp.array([[em, ep], [ep, em]], dtype=jnp.complex64).reshape((2, 2) + (1,) * (n_qubits - 2))
     return jnp.transpose(p_t * phases, inv_perm)
+
+
+def apply_1q_dm(rho: jnp.ndarray, gate: jnp.ndarray, wire: int, n_qubits: int) -> jnp.ndarray:
+    k_ax = wire
+    b_ax = wire + n_qubits
+    r = jnp.moveaxis(rho, k_ax, 0)
+    tail_shape = r.shape[1:]
+    r = jnp.matmul(gate, r.reshape(2, -1)).reshape((2,) + tail_shape)
+    rho = jnp.moveaxis(r, 0, k_ax)
+    r = jnp.moveaxis(rho, b_ax, 0)
+    tail_shape = r.shape[1:]
+    r = jnp.matmul(jnp.conj(gate), r.reshape(2, -1)).reshape((2,) + tail_shape)
+    return jnp.moveaxis(r, 0, b_ax)
