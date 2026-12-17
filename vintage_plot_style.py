@@ -58,3 +58,13 @@ def setup_vintage_axes(ax, x_minor=True, y_minor=True):
     # Subtle classical grid
     ax.grid(True, which='major', color='#d0d0d0', linestyle='-', linewidth=0.5, alpha=0.6)
     ax.grid(True, which='minor', color='#ebebeb', linestyle=':', linewidth=0.4, alpha=0.5)
+
+def draftsman_line(x, y, jitter=0.002):
+    """
+    Adds subtle ink-pen / hand-drafted irregularity to a smooth curve.
+    """
+    n = len(x)
+    np.random.seed(42)
+    random_drift = np.cumsum(np.random.normal(0, jitter, n))
+    random_drift -= (random_drift[0] + (random_drift[-1] - random_drift[0]) * np.linspace(0, 1, n))
+    return y + random_drift
