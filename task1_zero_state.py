@@ -133,6 +133,118 @@ def _get_compiled_step(cost_fn, optimizer_name: str, learning_rate: float):
     return optimizer, update_step
 
 
+def _get_compiled_scan_runner(
+    n_qubits: int,
+    n_layers: int,
+    cost_type: str,
+    shots: Optional[int],
+    optimizer_name: str,
+    learning_rate: float,
+    epochs: int,
+):
+    cache_key = (n_qubits, n_layers, cost_type, shots, optimizer_name, float(learning_rate), epochs)
+    if cache_key in _COMPILED_SCAN_CACHE:
+        return _COMPILED_SCAN_CACHE[cache_key]
+
+    dev = qml.device("default.qubit", wires=n_qubits)
+
+    @qml.qnode(dev, interface="jax", diff_method="backprop")
+    def state_probs(weights):
+        build_ansatz(n_qubits, n_layers, weights)
+        return qml.probs(wires=range(n_qubits))
+
+    # Precompute qubit-0 bit masks for local cost over computational basis [0, 2^n)
+    basis_indices = jnp.arange(2 ** n_qubits)
+    # Bit j (big-endian wire order in PennyLane: wire 0 is MSB -> bit position n_qubits - 1 - j)
+    zero_masks = jnp.stack(
+        [((basis_indices >> (n_qubits - 1 - j)) & 1) == 0 for j in range(n_qubits)],
+        axis=0
+    ).astype(jnp.float32)  # (n_qubits, 2^n)
+
+    def exact_cost_fn(weights):
+        probs = state_probs(weights)
+        if cost_type == "global":
+            return 1.0 - probs[0]
+        else:
+            p0_per_qubit = jnp.dot(zero_masks, probs)
+            return 1.0 - jnp.mean(p0_per_qubit)
+
+    if optimizer_name == "adam":
+        optimizer = optax.adam(learning_rate=learning_rate)
+    elif optimizer_name == "sgd":
+        optimizer = optax.sgd(learning_rate=learning_rate)
+    else:
+        raise ValueError(f"Unknown optimizer: {optimizer_name}")
+
+    n_params = n_layers * n_qubits * 3
+    eye_shifts = jnp.eye(n_params, dtype=jnp.float32) * (jnp.pi / 2.0)
+
+    def sample_cost_from_probs(probs, rng_key):
+        logits = jnp.log(jnp.maximum(probs, 1e-12))
+        samples = jax.random.categorical(rng_key, logits, shape=(shots,))  # (shots,)
+        if cost_type == "global":
+            p0_hat = jnp.mean((samples == 0).astype(jnp.float32))
+            return 1.0 - p0_hat
+        else:
+            # zero_masks[:, samples] has shape (n_qubits, shots)
+            p0_hat_qubits = jnp.mean(zero_masks[:, samples], axis=1)
+            return 1.0 - jnp.mean(p0_hat_qubits)
+
+    if shots is None:
+        val_and_grad_fn = jax.value_and_grad(exact_cost_fn)
+
+        @jax.jit
+        def run_scan(init_weights, init_opt_state, rng_key):
+            def body_fn(carry, _):
+                w, opt_s = carry
+                loss_val, grads = val_and_grad_fn(w)
+                grad_norm = jnp.linalg.norm(grads)
+                updates, next_opt_s = optimizer.update(grads, opt_s, w)
+                next_w = optax.apply_updates(w, updates)
+                return (next_w, next_opt_s), (loss_val, grad_norm)
+
+            (_, _), (losses, grad_norms) = jax.lax.scan(
+                body_fn, (init_weights, init_opt_state), None, length=epochs
+            )
+            return losses, grad_norms
+    else:
+        batched_probs = jax.vmap(state_probs)
+
+        @jax.jit
+        def run_scan(init_weights, init_opt_state, rng_key):
+            def body_fn(carry, _):
+                w, opt_s, key_curr = carry
+                key_curr, key_loss, key_plus, key_minus = jax.random.split(key_curr, 4)
+
+                flat_w = w.reshape(-1)
+                w_plus = (flat_w[None, :] + eye_shifts).reshape(n_params, n_layers, n_qubits, 3)
+                w_minus = (flat_w[None, :] - eye_shifts).reshape(n_params, n_layers, n_qubits, 3)
+
+                all_w = jnp.concatenate([w[None, ...], w_plus, w_minus], axis=0)
+                all_probs = batched_probs(all_w)  # (1 + 2*P, 2^n)
+
+                loss_val = sample_cost_from_probs(all_probs[0], key_loss)
+
+                keys_p = jax.random.split(key_plus, n_params)
+                keys_m = jax.random.split(key_minus, n_params)
+                c_plus = jax.vmap(sample_cost_from_probs)(all_probs[1:1 + n_params], keys_p)
+                c_minus = jax.vmap(sample_cost_from_probs)(all_probs[1 + n_params:], keys_m)
+
+                grads = (0.5 * (c_plus - c_minus)).reshape(n_layers, n_qubits, 3)
+                grad_norm = jnp.linalg.norm(grads)
+                updates, next_opt_s = optimizer.update(grads, opt_s, w)
+                next_w = optax.apply_updates(w, updates)
+                return (next_w, next_opt_s, key_curr), (loss_val, grad_norm)
+
+            (_, _, _), (losses, grad_norms) = jax.lax.scan(
+                body_fn, (init_weights, init_opt_state, rng_key), None, length=epochs
+            )
+            return losses, grad_norms
+
+    _COMPILED_SCAN_CACHE[cache_key] = (optimizer, run_scan)
+    return optimizer, run_scan
+
+
 def train_single_run(
     cost_fn,
     n_qubits: int,
