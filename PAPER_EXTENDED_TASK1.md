@@ -113,3 +113,37 @@ Multi-factor OLS regression of $\log_{10}\mathrm{Var}$ across all noiseless and 
 
 ![](vintage_figures/fig6_noisy_critical_depth_vintage.png)
 
+## References
+Anschuetz, E. R., & Kiani, B. T. (2022). Quantum variational algorithms are littered with traps. Nature Communications, 13, 7760.
+
+Cerezo, M., Arrasmith, A., Babbush, R., Benjamin, S. C., Endo, S., Fujii, K., McClean, J. R., Mitarai, K., Yuan, X., Cincio, L., & Coles, P. J. (2021). Variational quantum algorithms. Nature Reviews Physics, 3, 625–644.
+
+Cerezo, M., Sone, A., Volkoff, T., Cincio, L., & Coles, P. J. (2021). Cost function dependent barren plateaus in shallow parametrized quantum circuits. Nature Communications, 12, 1791.
+
+Fontana, E., Herman, D., Chakrabarti, S., Niroula, P., Shou, C., & Mezzacapo, A. (2024). Characterizing barren plateaus in quantum ansatzes with the adjoint representation. Nature Communications, 15, 7171.
+
+Grant, E., Wiersema, R., & Carrasquilla, J. (2019). An initialization strategy for addressing barren plateaus in parametrized quantum circuits. Quantum, 3, 214.
+
+Holmes, Z., Sharma, K., Cerezo, M., & Coles, P. J. (2022). Connecting ansatz expressibility to gradient variances and barren plateaus. PRX Quantum, 3, 010313.
+
+Larocca, M., Czarnik, P., Sharma, K., Muraleedharan, G., Coles, P. J., & Cerezo, M. (2022). Diagnosing barren plateaus with tools from quantum optimal control. Quantum, 6, 824.
+
+Larocca, M., Thanasilp, S., Wang, S., Sharma, K., Biamonte, J., Coles, P. J., Lukin, M. D., & Cerezo, M. (2024). A review of barren plateaus in variational quantum computing. arXiv:2405.00781.
+
+McClean, J. R., Boixo, S., Smelyanskiy, V. N., Babbush, R., & Neven, H. (2018). Barren plateaus in quantum neural network training landscapes. Nature Communications, 9, 4812.
+
+Mitarai, K., Negoro, M., Kitagawa, M., & Fujii, K. (2018). Quantum circuit learning. Physical Review A, 98, 032309.
+
+Ortiz Marrero, C., Kieferová, M., & Wiebe, N. (2021). Entanglement-induced barren plateaus. PRX Quantum, 2, 040316.
+
+Pesah, A., Cerezo, M., Wang, S., Volkoff, T., Sornborger, A. T., & Coles, P. J. (2021). Absence of barren plateaus in quantum convolutional neural networks. Physical Review X, 11, 041011.
+
+Ragone, M., Bakalov, B. N., Sauvage, F., Kemper, A. F., Ortiz Marrero, C., Larocca, M., & Cerezo, M. (2024). A Lie algebraic theory of barren plateaus for deep parameterized quantum circuits. Nature Communications, 15, 878.
+
+Schuld, M., Bergholm, V., Gogolin, C., Izaac, J., & Killoran, N. (2019). Evaluating analytic gradients on quantum hardware. Physical Review A, 99, 032331.
+
+Skolik, A., McClean, J. R., Mohseni, M., van der Smagt, P., & Leib, M. (2021). Layerwise learning for quantum neural networks. Quantum Machine Intelligence, 3, 5.
+
+Wang, S., Fontana, E., Cerezo, M., Sharma, K., Sone, A., Cincio, L., & Coles, P. J. (2021). Noise-induced barren plateaus in variational quantum algorithms. Nature Communications, 12, 7961.
+
+Zhang, K., Hsieh, M.-H., Liu, L., & Tao, D. (2022). Escaping from the barren plateau via Gaussian initialization in deep variational quantum algorithms. Advances in Neural Information Processing Systems, 35.
