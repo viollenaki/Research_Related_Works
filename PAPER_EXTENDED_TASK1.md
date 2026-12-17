@@ -84,3 +84,23 @@ By contrast, an identical 16-parameter classical MLP across 30 seeds converged i
 
 ![](vintage_figures/fig4_classical_vs_quantum_vintage.png)
 
+### 3.3  Qubit Scaling ($n=4..16$) & Dynamical Lie Algebra (DLA) Verification
+Computing exact commutator closures up to $n=8$ confirms the exponential/polynomial divide: `hea` and `random_pauli` saturate $\mathfrak{su}(2^n)$ ($\dim(\mathfrak{g}) = 4^n-1$: $15, 63, 255$ for $n=2,3,4$), whereas `tfim` scales quadratically as $n(2n-1)$ ($6, 15, 28, 45, 66, 120$ for $n=2..8$) and $S_n$-Equivariant `symmetry` scales cubically ($9, 19, 33, 54, 81, 161$).
+
+| Circuit Family | Cost | Exact $\dim(\mathfrak{g})$ ($n=4, 8$) | Shallow $\alpha$ ($L=2$) | Deep $\alpha$ ($L=4n$) | $R^2$ (Deep) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Hardware-Efficient (`hea`)** | Global ($C_G$) | $255,\; 65{,}535$ | $1.690$ | **$1.993$** $[1.96, 2.04]$ | $0.9998$ |
+| **Hardware-Efficient (`hea`)** | Local ($C_L$) | $255,\; 65{,}535$ | **$0.397$** | $1.157$ $[1.13, 1.19]$ | $0.9970$ |
+| **Random Pauli (`random_pauli`)** | Global ($C_G$) | $255,\; 65{,}535$ | $1.737$ | **$2.003$** $[1.97, 2.05]$ | $0.9999$ |
+| **Random Pauli (`random_pauli`)** | Local ($C_L$) | $255,\; 65{,}535$ | **$0.384$** | $1.151$ $[1.13, 1.18]$ | $0.9982$ |
+| **TFIM (`tfim`)** | Global ($C_G$) | $28,\; 120$ | $1.831$ | $1.880$ $[1.82, 1.98]$ | $0.9996$ |
+| **TFIM (`tfim`)** | Local ($C_L$) | $28,\; 120$ | **$0.333$** | **$0.409$** $[0.38, 0.44]$ | $0.9100$ |
+| **$S_n$-Equivariant (`symmetry`)** | Global ($C_G$) | $33,\; 161$ | **$0.058$** | **$0.112$** $[0.08, 0.15]$ | $0.9329$ |
+| **$S_n$-Equivariant (`symmetry`)** | Local ($C_L$) | $33,\; 161$ | **$-0.005$** | **$0.025$** $[-0.00, 0.06]$ | $0.6013$ |
+
+Table 3. Dynamical Lie Algebra dimensions and empirical variance decay exponents $\alpha$ ($\mathrm{Var} \propto 2^{-\alpha n}$, $n=4..16$) with 95% bootstrap CIs.
+
+In expressive families, global variance decays as $\alpha \approx 2.00$ ($R^2 = 0.9998$), collapsing to $1.08 \times 10^{-10}$ at $n=16$. Meanwhile, `tfim` Local stays trainable at $5.23 \times 10^{-5}$ ($n=16, L=32$) and $S_n$-Symmetry remains completely plateau-free at $4.28 \times 10^{-2}$ ($\alpha = 0.025$). Across all four families, $\log_{10}\dim(\mathfrak{g})$ strongly anti-correlates with $\log_{10}\mathrm{Var}[\partial_\theta C_L]$ (**Spearman $\rho = -0.7919, p = 5.16 \times 10^{-7}$**), directly validating Lie-algebraic barren plateau theory (Larocca et al., 2022; Ragone et al., 2024).
+
+![](vintage_figures/fig5_dla_vs_variance_vintage.png)
+
