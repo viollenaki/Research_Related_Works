@@ -13,3 +13,7 @@ EXTENDED_PAPER_DOCX = "Why_Quantum_Neural_Networks_Are_Hard_to_Train_with_Sectio
 
 with open("PAPER_EXTENDED_TASK1.md", "r", encoding="utf-8") as f:
     old_text = f.read()
+
+# Keep Sections 1 & 2 verbatim up to "## 3  Empirical Results: Task 1 (Ground-State Learning)"
+marker = "## 3  Empirical Results: Task 1 (Ground-State Learning)"
+idx = old_text.find(marker)
