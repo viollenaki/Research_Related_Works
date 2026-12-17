@@ -22,3 +22,10 @@ PAPER_COLOR = "#ffffff"
 INK_BLACK = "#1a1a1a"
 INK_DARK_BLUE = "#1a2c42"
 INK_DARK_RED = "#521818"
+
+def apply_paper_texture_and_vignette(fig, ax, grain_strength=0.0, vignette_strength=0.0):
+    """
+    Enforces clean, pure white background for both canvas (fig) and axes (ax).
+    """
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#ffffff")
