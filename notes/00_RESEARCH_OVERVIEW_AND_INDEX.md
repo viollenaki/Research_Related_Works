@@ -13,25 +13,19 @@
    - Theoretical origin of Barren Plateaus (Haar measure concentration).
    - Global Cost ($C_G$) vs. Local Cost ($C_L$) formal operator definitions.
    - Parameter initialization strategies: Haar-random vs. Near-Identity vs. Narrow Gaussian.
-   - The Parameter-Shift Rule on physical quantum processors.
-   - Finite measurement shot noise ($\sigma \sim 1/\sqrt{N_{shots}}$) and the Signal-to-Noise Ratio (SNR) catastrophe.
+   - The Parameter-Shift Rule and finite measurement shot noise ($\sigma_{\hat{g}} = 1/\sqrt{2 N_{shots}} \approx 0.0224$).
 
 2. **[02_TASK1_GROUND_STATE_EXPERIMENT_AND_FINDINGS.md](file:///c:/Users/tanak/Desktop/Research_Related_Works/notes/02_TASK1_GROUND_STATE_EXPERIMENT_AND_FINDINGS.md)**
-   - Task 1 empirical design: Learning to return to state $|0^{\otimes n}\rangle$.
-   - The double-edged sword of Local Costs: Discovery of the Anschuetz & Kiani (2022) local minimum trap ($C_L = 0.25$).
-   - The "Accuracy Paradox" of finite measurement shots ($N_{shots}=1000$).
-   - 500-epoch empirical benchmark tables and rolling gradient plateau metrics.
+   - **Completed Task 1 Suite:** 30-seed exact & finite-shot ($N_{\mathrm{shots}}=1000$) training, 15-seed SGD sensitivity check, 4–16 qubit & 1–32 layer scaling across 4 circuit families (`hea`, `random_pauli`, `tfim`, `symmetry`).
+   - Exact Dynamical Lie Algebra (DLA) dimensions ($\dim(\mathfrak{g}) = 4^n-1$ vs $n(2n-1)$ vs $\mathcal{O}(n^3)$) and Spearman prediction ($\rho = -0.79, p = 5.2\times 10^{-7}$).
+   - Noise-induced barren plateaus (Depolarizing, Amplitude Damping, Superconducting Hardware) and critical depths $L_{\mathrm{crit}}$.
+   - 5 LaTeX booktabs tables in `academic_tables/` and 6 vintage archival figures in `vintage_figures/` & `figures/`.
 
 3. **[03_CLASSICAL_VS_QUANTUM_BENCHMARK.md](file:///c:/Users/tanak/Desktop/Research_Related_Works/notes/03_CLASSICAL_VS_QUANTUM_BENCHMARK.md)**
-   - Head-to-head comparison: Classical MLP ($\mathbb{R}^d$) vs. Quantum Neural Network ($\mathbb{SU}(2^n)$).
-   - Mathematical distinction: Euclidean optimization vs. Hilbert space measure concentration.
-   - Stage 1 empirical benchmark table and slide-presentation walkthroughs for non-specialists.
+   - 30-seed head-to-head comparison: Classical MLP ($\mathbb{R}^{16}$, $8.8 \pm 8.7$ epochs, 100% conv.) vs. QNN Global ($139.9 \pm 35.1$ epochs) vs. QNN Local (70% conv., 30% trapped at $C_L=0.25$).
 
 4. **[04_TASK2_ROADMAP_MNIST_PREPARATION.md](file:///c:/Users/tanak/Desktop/Research_Related_Works/notes/04_TASK2_ROADMAP_MNIST_PREPARATION.md)**
-   - Transition to real-world data: MNIST handwritten digit classification.
-   - PCA dimensionality reduction pipeline for angle encoding.
-   - Noise models roadmap (depolarizing, amplitude damping, Qiskit Aer superconducting hardware noise).
-   - Lie algebra dimension calculations for predicting trainability.
+   - Next Phase — Transition to real-world data: MNIST handwritten digit classification (PCA $\to n$ angles, mini-batch Adam, cross-entropy loss, noise & DLA validation on non-identity targets).
 
 ---
 
