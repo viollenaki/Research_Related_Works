@@ -383,3 +383,49 @@ def get_family_generators(family: str, n_qubits: int) -> List[np.ndarray]:
         sum_zz = sum(_pauli_op(n_qubits, {i: "Z", j: "Z"}) for i in range(n_qubits) for j in range(i + 1, n_qubits))
         gens = [1j * sum_x, 1j * sum_y, 1j * sum_zz]
     return gens
+
+
+def compute_exact_dla_dim(generators: List[np.ndarray], tol: float = 1e-6) -> int:
+    """
+    GPU-accelerated exact Lie algebra dimension via Jacobi closure and vectorized Gram-Schmidt.
+    """
+    dim_hilbert = generators[0].shape[0]
+    init_gens = []
+    basis_mats = []
+    basis_vecs = []
+
+    @jax.jit
+    def mat_comm(a, b):
+        return a @ b - b @ a
+
+    def try_add(mat_jnp: jnp.ndarray) -> bool:
+        v = mat_jnp.reshape(-1)
+        if basis_vecs:
+            B = jnp.stack(basis_vecs, axis=0)
+            for _ in range(2):
+                coeffs = jnp.real(jnp.conj(B) @ v)
+                v = v - coeffs @ B
+        norm = float(jnp.linalg.norm(v))
+        if norm > tol:
+            v_unit = v / norm
+            basis_vecs.append(v_unit)
+            basis_mats.append(v_unit.reshape(dim_hilbert, dim_hilbert))
+            return True
+        return False
+
+    for g in generators:
+        g_tl = g - np.trace(g) / dim_hilbert * np.eye(dim_hilbert)
+        if np.linalg.norm(g_tl) > tol:
+            g_j = jnp.array(g_tl, dtype=jnp.complex64)
+            init_gens.append(g_j)
+            try_add(g_j)
+
+    idx = 0
+    while idx < len(basis_mats):
+        b = basis_mats[idx]
+        for g in init_gens:
+            comm = mat_comm(g, b)
+            try_add(comm)
+        idx += 1
+
+    return len(basis_mats)
