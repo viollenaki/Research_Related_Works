@@ -98,3 +98,6 @@ A multi-factor OLS regression of $\log_{10}\mathrm{Var}$ across all noiseless an
 ## 5  Summary & Transition to Stage 2 (MNIST Classification)
 With Task 1 fully completed across 30-seed optimization, 4–16 qubit scaling, 4 circuit families, exact DLA validation, and realistic noise models, we establish the empirical baselines on synthetic state preparation. We next transition to **Task 2 (Binary MNIST Digit Classification)** to test whether narrow-Gaussian initialization and structured/local circuits retain trainability when learning non-identity data-encoded unitaries under mini-batch and hardware noise.
 """
+
+with open(MD_PATH, "w", encoding="utf-8") as f:
+    f.write(content)
