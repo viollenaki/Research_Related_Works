@@ -205,3 +205,282 @@ def render_paper_style_table(doc, table_lines):
         sec_resume.left_margin = Pt(54)
         sec_resume.right_margin = Pt(54)
         set_two_columns(sec_resume, col_num=2, col_space_dxa=360)
+
+def compile_academic_note_docx(md_path, docx_path):
+    """
+    Compiles a Markdown note into a two-column academic paper matching Akbar Sharipov's paper.
+    Equations are compiled into native OMML formulas (vertical fractions, large summation, limits).
+    """
+    if not os.path.exists(md_path):
+        return
+
+    with open(md_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    doc = Document()
+
+    # Section 0: Title & Header (Single Column, 0.75 in = 54 pt margins)
+    sec0 = doc.sections[0]
+    sec0.top_margin = Pt(54)
+    sec0.bottom_margin = Pt(54)
+    sec0.left_margin = Pt(54)
+    sec0.right_margin = Pt(54)
+
+    lines = content.split("\n")
+    title_text = "Quantum Neural Network Research Note"
+    author_text = "Akbar Sharipov (Extension & Replication Study)"
+    body_lines = []
+
+    found_title = False
+    for line in lines:
+        s = line.strip()
+        if not found_title and s.startswith("# "):
+            title_text = s[2:].strip()
+            found_title = True
+        elif found_title and ("Author / Researcher:" in s or "Sharipov" in s):
+            author_text = s.replace("**", "").replace("Author / Researcher:", "").strip()
+        else:
+            body_lines.append(line)
+
+    # Add Title Paragraph (17pt Bold Times New Roman, Centered)
+    p_title = doc.add_paragraph()
+    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_title.paragraph_format.space_before = Pt(0)
+    p_title.paragraph_format.space_after = Pt(4)
+    r_title = p_title.add_run(title_text)
+    r_title.font.name = "Times New Roman"
+    r_title.font.size = Pt(17)
+    r_title.font.bold = True
+
+    # Add Author Paragraph (13pt Regular Times New Roman, Centered)
+    p_auth = doc.add_paragraph()
+    p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_auth.paragraph_format.space_before = Pt(0)
+    p_auth.paragraph_format.space_after = Pt(14)
+    r_auth = p_auth.add_run(author_text)
+    r_auth.font.name = "Times New Roman"
+    r_auth.font.size = Pt(13)
+
+    # Section 1: Body (Continuous Two-Column, 54 pt margins, 360 dxa column gap)
+    sec1 = doc.add_section(WD_SECTION_START.CONTINUOUS)
+    sec1.top_margin = Pt(54)
+    sec1.bottom_margin = Pt(54)
+    sec1.left_margin = Pt(54)
+    sec1.right_margin = Pt(54)
+    set_two_columns(sec1, col_num=2, col_space_dxa=360)
+
+    in_table = False
+    table_lines = []
+    in_code_block = False
+    code_lines = []
+
+    i = 0
+    num_lines = len(body_lines)
+
+    while i < num_lines:
+        line = body_lines[i]
+        stripped = line.strip()
+
+        # Handle Code Blocks
+        if stripped.startswith("```"):
+            if in_code_block:
+                p = doc.add_paragraph()
+                p.paragraph_format.left_indent = Pt(6)
+                p.paragraph_format.space_before = Pt(2)
+                p.paragraph_format.space_after = Pt(4)
+                r = p.add_run("\n".join(code_lines))
+                r.font.name = "Consolas"
+                r.font.size = Pt(8.0)
+                code_lines = []
+                in_code_block = False
+            else:
+                in_code_block = True
+                code_lines = []
+            i += 1
+            continue
+
+        if in_code_block:
+            code_lines.append(line.rstrip())
+            i += 1
+            continue
+
+        # Handle Tables
+        if stripped.startswith("|") and stripped.endswith("|"):
+            in_table = True
+            table_lines.append(stripped)
+            i += 1
+            continue
+        elif in_table:
+            render_paper_style_table(doc, table_lines)
+            in_table = False
+            table_lines = []
+
+        if not stripped or stripped == "---":
+            i += 1
+            continue
+
+        # Handle Display math equations: $$ ... $$
+        if stripped.startswith("$$"):
+            if stripped.endswith("$$") and len(stripped) > 4:
+                math_code = stripped[2:-2].strip()
+                i += 1
+            else:
+                # Multi-line display formula
+                math_buf = [stripped[2:]]
+                i += 1
+                while i < num_lines and not body_lines[i].strip().endswith("$$"):
+                    math_buf.append(body_lines[i].strip())
+                    i += 1
+                if i < num_lines:
+                    math_buf.append(body_lines[i].strip()[:-2])
+                    i += 1
+                math_code = " ".join(math_buf).strip()
+
+            p_eq = doc.add_paragraph()
+            p_eq.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_eq.paragraph_format.first_line_indent = Pt(0)
+            p_eq.paragraph_format.space_before = Pt(4)
+            p_eq.paragraph_format.space_after = Pt(4)
+            try:
+                omml_disp = get_omml_element(math_code, is_display=True)
+                p_eq._p.append(omml_disp)
+            except Exception as e:
+                # Fallback to plain text run
+                r = p_eq.add_run(math_code)
+                r.font.name = "Times New Roman"
+                r.font.size = Pt(10.0)
+                r.italic = True
+            continue
+
+        # Headings Level 1 (Times New Roman 12pt Bold, Left-aligned, space before 8pt, space after 2pt)
+        if stripped.startswith("# ") or stripped.startswith("## ") or re.match(r"^\d+\.\s+[A-Za-z]", stripped):
+            heading_text = stripped.lstrip("#").strip()
+            p_h = doc.add_paragraph()
+            p_h.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p_h.paragraph_format.first_line_indent = Pt(0)
+            p_h.paragraph_format.space_before = Pt(8)
+            p_h.paragraph_format.space_after = Pt(2)
+            add_mixed_text_and_math(p_h, heading_text, base_font_size=12.0, default_bold=True)
+            i += 1
+            continue
+
+        # Subheadings Level 2 (Times New Roman 11pt Bold, Left-aligned)
+        if stripped.startswith("### "):
+            subh_text = stripped[4:].strip()
+            p_sh = doc.add_paragraph()
+            p_sh.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p_sh.paragraph_format.first_line_indent = Pt(0)
+            p_sh.paragraph_format.space_before = Pt(6)
+            p_sh.paragraph_format.space_after = Pt(2)
+            add_mixed_text_and_math(p_sh, subh_text, base_font_size=11.0, default_bold=True)
+            i += 1
+            continue
+
+        # Subheadings Level 3 (Times New Roman 10pt Bold / Italic)
+        if stripped.startswith("#### "):
+            subh3_text = stripped[5:].strip()
+            p_sh3 = doc.add_paragraph()
+            p_sh3.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p_sh3.paragraph_format.first_line_indent = Pt(0)
+            p_sh3.paragraph_format.space_before = Pt(4)
+            p_sh3.paragraph_format.space_after = Pt(2)
+            add_mixed_text_and_math(p_sh3, subh3_text, base_font_size=10.0, default_bold=True)
+            i += 1
+            continue
+
+        # Callouts / alerts
+        if stripped.startswith("> "):
+            p_q = doc.add_paragraph()
+            p_q.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p_q.paragraph_format.left_indent = Pt(10)
+            p_q.paragraph_format.first_line_indent = Pt(0)
+            p_q.paragraph_format.space_before = Pt(3)
+            p_q.paragraph_format.space_after = Pt(3)
+            callout_text = stripped[2:].replace("[!NOTE]", "").replace("[!WARNING]", "").replace("[!TIP]", "").replace("[!CAUTION]", "").strip()
+            add_mixed_text_and_math(p_q, callout_text, base_font_size=9.5)
+            i += 1
+            continue
+
+        # Images: ![caption](image_path)
+        img_match = re.match(r"!\[(.*?)\]\((.*?)\)", stripped)
+        if img_match:
+            caption, img_rel_path = img_match.groups()
+            img_abs_path = os.path.join(SCRIPT_DIR, img_rel_path.lstrip("/\\"))
+            if os.path.exists(img_abs_path):
+                is_wide_img = any(k in img_rel_path.lower() for k in ["fig2", "fig4", "trajectories", "vs"])
+                if is_wide_img:
+                    sec_img = doc.add_section(WD_SECTION_START.CONTINUOUS)
+                    sec_img.top_margin = Pt(54)
+                    sec_img.bottom_margin = Pt(54)
+                    sec_img.left_margin = Pt(54)
+                    sec_img.right_margin = Pt(54)
+                    set_two_columns(sec_img, col_num=1)
+
+                    p_img = doc.add_paragraph()
+                    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_img.paragraph_format.space_before = Pt(8)
+                    p_img.paragraph_format.space_after = Pt(2)
+                    run_img = p_img.add_run()
+                    run_img.add_picture(img_abs_path, width=Inches(6.6))
+
+                    if caption:
+                        p_cap = doc.add_paragraph()
+                        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                        p_cap.paragraph_format.space_before = Pt(0)
+                        p_cap.paragraph_format.space_after = Pt(8)
+                        r_cap = p_cap.add_run(caption)
+                        r_cap.font.name = "Times New Roman"
+                        r_cap.font.size = Pt(8.5)
+                        r_cap.italic = True
+
+                    sec_res = doc.add_section(WD_SECTION_START.CONTINUOUS)
+                    sec_res.top_margin = Pt(54)
+                    sec_res.bottom_margin = Pt(54)
+                    sec_res.left_margin = Pt(54)
+                    sec_res.right_margin = Pt(54)
+                    set_two_columns(sec_res, col_num=2, col_space_dxa=360)
+                else:
+                    p_img = doc.add_paragraph()
+                    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_img.paragraph_format.space_before = Pt(6)
+                    p_img.paragraph_format.space_after = Pt(2)
+                    run_img = p_img.add_run()
+                    run_img.add_picture(img_abs_path, width=Inches(3.2))
+
+                    if caption:
+                        p_cap = doc.add_paragraph()
+                        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                        p_cap.paragraph_format.space_before = Pt(0)
+                        p_cap.paragraph_format.space_after = Pt(6)
+                        r_cap = p_cap.add_run(caption)
+                        r_cap.font.name = "Times New Roman"
+                        r_cap.font.size = Pt(8.5)
+                        r_cap.italic = True
+            i += 1
+            continue
+
+        # Bullet list
+        if stripped.startswith("- ") or stripped.startswith("* "):
+            p_b = doc.add_paragraph(style='List Bullet')
+            p_b.paragraph_format.first_line_indent = Pt(0)
+            p_b.paragraph_format.space_before = Pt(1)
+            p_b.paragraph_format.space_after = Pt(1)
+            add_mixed_text_and_math(p_b, stripped[2:], base_font_size=10.0)
+            i += 1
+            continue
+
+        # Regular Body Paragraph: Justified, 12pt first line indent, 10pt Times New Roman, line spacing 1.05
+        p_body = doc.add_paragraph()
+        p_body.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p_body.paragraph_format.first_line_indent = Pt(12)
+        p_body.paragraph_format.space_before = Pt(0)
+        p_body.paragraph_format.space_after = Pt(3)
+        p_body.paragraph_format.line_spacing = 1.05
+        add_mixed_text_and_math(p_body, stripped, base_font_size=10.0)
+        i += 1
+
+    if in_table and table_lines:
+        render_paper_style_table(doc, table_lines)
+
+    doc.save(docx_path)
+    print(f"Generated Two-Column Paper DOCX: {docx_path}")
