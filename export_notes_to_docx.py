@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""
+Academic Two-Column DOCX Compiler with Native OMML Equations
+Matches the exact typography, two-column layout, and native Word equation rendering of:
+'05112026Why_Quantum_Neural_Networks_Are_Hard_to_Train.docx'
+"""
+
+import os
+import re
+import glob
+import lxml.etree as etree
+from latex2mathml.converter import convert as latex_to_mathml
+import docx
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.section import WD_SECTION_START
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
