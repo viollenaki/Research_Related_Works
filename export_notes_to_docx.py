@@ -65,3 +65,53 @@ def get_omml_element(latex_str: str, is_display: bool = False):
     else:
         xml = omml_str
     return parse_xml(xml)
+
+def add_mixed_text_and_math(paragraph, text: str, base_font_size: float = 10.0, default_bold: bool = False):
+    """
+    Parses a paragraph string containing inline $...$, bold **...**, italics *...*, and plain text.
+    Inline equations are converted to native OMML and appended directly in sequence.
+    """
+    # Split by inline math: $...$
+    tokens = re.split(r"(\$[^\$\n]+?\$)", text)
+    for tok in tokens:
+        if not tok:
+            continue
+        if tok.startswith("$") and tok.endswith("$") and len(tok) > 2:
+            math_code = tok[1:-1].strip()
+            try:
+                omml_elem = get_omml_element(math_code, is_display=False)
+                paragraph._p.append(omml_elem)
+            except Exception as e:
+                # Fallback to plain text run
+                r = paragraph.add_run(math_code)
+                r.font.name = "Times New Roman"
+                r.font.size = Pt(base_font_size)
+                r.italic = True
+        else:
+            # Parse markdown bold / italic / code
+            sub_tokens = re.split(r"(\*\*.*?\*\*|\*.*?\*|`.*?`)", tok)
+            for sub in sub_tokens:
+                if not sub:
+                    continue
+                if sub.startswith("**") and sub.endswith("**") and len(sub) >= 4:
+                    r = paragraph.add_run(sub[2:-2])
+                    r.bold = True
+                    r.font.name = "Times New Roman"
+                    r.font.size = Pt(base_font_size)
+                elif sub.startswith("*") and sub.endswith("*") and len(sub) >= 2:
+                    r = paragraph.add_run(sub[1:-1])
+                    r.italic = True
+                    r.font.name = "Times New Roman"
+                    r.font.size = Pt(base_font_size)
+                    if default_bold:
+                        r.bold = True
+                elif sub.startswith("`") and sub.endswith("`") and len(sub) >= 2:
+                    r = paragraph.add_run(sub[1:-1])
+                    r.font.name = "Consolas"
+                    r.font.size = Pt(base_font_size * 0.9)
+                else:
+                    r = paragraph.add_run(sub)
+                    r.font.name = "Times New Roman"
+                    r.font.size = Pt(base_font_size)
+                    if default_bold:
+                        r.bold = True
