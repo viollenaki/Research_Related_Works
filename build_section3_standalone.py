@@ -104,3 +104,4 @@ with open(MD_PATH, "w", encoding="utf-8") as f:
 print(f"Wrote {MD_PATH}")
 
 compile_academic_note_docx(MD_PATH, DOCX_PATH)
+print(f"Compiled {DOCX_PATH}")
