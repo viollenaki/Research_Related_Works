@@ -13,3 +13,15 @@ This skill governs the systematic documentation, expansion, and academic synthes
 
 ---
 
+## 1. Grounding in the Paper's Architecture
+
+Every new experiment, note, and analysis must align with the 5 core factors from Table 1 of the foundational paper:
+
+| Factor | Experimental Variations | Prior Work & Theoretical Foundation |
+| :--- | :--- | :--- |
+| **1. Size & Depth** | 4 to 16 qubits, 1 to 32 layers | McClean et al. (2018), Holmes et al. (2022) |
+| **2. Cost Function** | Global ($C_G$) vs. Local ($C_L$) | Cerezo et al. (2021) |
+| **3. Starting Point** | Random, Near-Identity, Narrow Gaussian | Grant et al. (2019), Zhang et al. (2022) |
+| **4. Noise Models** | None, Depolarizing, Amplitude Damping, Device Model | Wang et al. (2021) |
+| **5. Circuit Structure** | Expressive (HEA, Pauli) vs. Structured (TFIM, Symmetric) | Larocca et al. (2022), Ragone et al. (2024) |
+
