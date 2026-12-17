@@ -25,3 +25,9 @@ Every new experiment, note, and analysis must align with the 5 core factors from
 | **4. Noise Models** | None, Depolarizing, Amplitude Damping, Device Model | Wang et al. (2021) |
 | **5. Circuit Structure** | Expressive (HEA, Pauli) vs. Structured (TFIM, Symmetric) | Larocca et al. (2022), Ragone et al. (2024) |
 
+### The Two Experimental Tasks:
+- **Task 1 (Synthetic)**: Quantum state preparation learning to return to $|0^{\otimes n}\rangle$ (no external files, purely analytical and parameter-shift state dynamics).
+- **Task 2 (Real Data)**: Binary classification of handwritten digits from MNIST, compressed via PCA to $n$ rotation angles, trained with cross-entropy loss.
+
+---
+
