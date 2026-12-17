@@ -281,3 +281,50 @@ def build_sv_cost_fn(family: str, n_qubits: int, n_layers: int, cost_type: str):
             return 1.0 - p0_sum / float(n_qubits)
 
     return cost_fn
+
+
+def build_dm_cost_fn(family: str, n_qubits: int, n_layers: int, cost_type: str, noise_type: str, strength: float):
+    """Returns a scanned & checkpointed pure-JAX cost(flat_weights) on noisy density matrix (HEA)."""
+    k_1q, k_2q = get_noise_kraus(noise_type, strength)
+    readout_err = 0.015 * strength if noise_type == "hardware" else 0.0
+
+    @jax.checkpoint
+    def layer_fn(rho, w_l):
+        for i in range(n_qubits):
+            rho = apply_1q_dm(rho, ry_mat(w_l[i, 0]), i, n_qubits)
+            rho = apply_kraus_1q_dm(rho, k_1q, i, n_qubits)
+            rho = apply_1q_dm(rho, rz_mat(w_l[i, 1]), i, n_qubits)
+            rho = apply_kraus_1q_dm(rho, k_1q, i, n_qubits)
+        for i in range(n_qubits):
+            tgt = (i + 1) % n_qubits
+            rho = apply_cnot_dm(rho, i, tgt, n_qubits)
+            rho = apply_kraus_1q_dm(rho, k_2q, i, n_qubits)
+            rho = apply_kraus_1q_dm(rho, k_2q, tgt, n_qubits)
+        return rho, None
+
+    def cost_fn(flat_weights: jnp.ndarray) -> jnp.ndarray:
+        rho = jnp.zeros((2,) * (2 * n_qubits), dtype=jnp.complex64)
+        rho = rho.at[(0,) * (2 * n_qubits)].set(1.0 + 0.0j)
+        w = flat_weights.reshape(n_layers, n_qubits, 2)
+        rho, _ = jax.lax.scan(layer_fn, rho, w)
+
+        dim = 2 ** n_qubits
+        probs_flat = jnp.real(jnp.diag(rho.reshape(dim, dim)))
+        probs = probs_flat.reshape((2,) * n_qubits)
+
+        if cost_type == "global":
+            p0_all = probs[(0,) * n_qubits]
+            if readout_err > 0.0:
+                surv = (1.0 - readout_err) ** n_qubits
+                p0_all = surv * p0_all + (1.0 - surv) / float(dim)
+            return 1.0 - p0_all
+        else:
+            p0_sum = 0.0
+            for j in range(n_qubits):
+                p0_j = jnp.sum(jnp.take(probs, 0, axis=j))
+                if readout_err > 0.0:
+                    p0_j = (1.0 - readout_err) * p0_j + readout_err * (1.0 - p0_j)
+                p0_sum = p0_sum + p0_j
+            return 1.0 - p0_sum / float(n_qubits)
+
+    return cost_fn
