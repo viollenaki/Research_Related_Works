@@ -115,3 +115,14 @@ def add_mixed_text_and_math(paragraph, text: str, base_font_size: float = 10.0, 
                     r.font.size = Pt(base_font_size)
                     if default_bold:
                         r.bold = True
+
+def set_two_columns(section, col_num=2, col_space_dxa=360):
+    """Applies exact Word two-column layout XML to section (360 dxa = 0.25 in)."""
+    sectPr = section._sectPr
+    cols = sectPr.xpath("./w:cols")
+    if cols:
+        cols[0].set(qn("w:num"), str(col_num))
+        cols[0].set(qn("w:space"), str(col_space_dxa))
+    else:
+        new_cols = parse_xml(f'<w:cols {nsdecls("w")} w:num="{col_num}" w:space="{col_space_dxa}"/>')
+        sectPr.append(new_cols)
