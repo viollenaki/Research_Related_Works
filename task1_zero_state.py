@@ -544,20 +544,27 @@ def main():
     parser = argparse.ArgumentParser(description="Task 1: Quantum Circuit Learning Target State |0^n> with Finite Shots")
     parser.add_argument("--qubits", type=int, default=4, help="Number of qubits (default: 4)")
     parser.add_argument("--layers", type=int, default=2, help="Number of circuit layers (default: 2)")
-    parser.add_argument("--shots", type=int, default=1000, help="Number of measurement shots (default: 1000)")
+    parser.add_argument("--shots", type=int, default=1000, help="Number of measurement shots (0 for exact analytic, default: 1000)")
     parser.add_argument("--epochs", type=int, default=500, help="Number of epochs (default: 500)")
-    parser.add_argument("--seeds", type=int, default=50, help="Number of random seeds (default: 50)")
+    parser.add_argument("--lr", type=float, default=0.01, help="Learning rate (default: 0.01)")
+    parser.add_argument("--optimizer", type=str, default="adam", choices=["adam", "sgd"])
+    parser.add_argument("--diff-method", type=str, default="parameter-shift", choices=["parameter-shift", "backprop"])
+    parser.add_argument("--seeds", type=int, default=30, help="Number of random seeds (default: 30)")
     parser.add_argument("--verify", action="store_true", help="Run 1-seed verification check only")
+    parser.add_argument("--skip-verify", action="store_true", help="Skip initial 5-epoch verification check")
     parser.add_argument("--cost", type=str, default="both", choices=["both", "global", "local"])
     parser.add_argument("--strategy", type=str, default="all", choices=["all", "random", "near_identity", "narrow_gaussian"])
     parser.add_argument("--output", type=str, default="task1_shots_results.json")
     args = parser.parse_args()
 
+    shots_val = None if args.shots <= 0 else args.shots
+
     if args.verify:
-        run_verification(n_qubits=args.qubits, n_layers=args.layers, shots=args.shots, seed=42)
+        run_verification(n_qubits=args.qubits, n_layers=args.layers, shots=shots_val, seed=42)
     else:
-        print("Running initial hardware verification check...")
-        run_verification(n_qubits=4, n_layers=2, shots=args.shots, seed=42)
+        if not args.skip_verify and shots_val is not None:
+            print("Running initial hardware verification check...")
+            run_verification(n_qubits=4, n_layers=2, shots=shots_val, seed=42)
 
         cost_types = ["global", "local"] if args.cost == "both" else [args.cost]
         strategies = ["random", "near_identity", "narrow_gaussian"] if args.strategy == "all" else [args.strategy]
@@ -566,8 +573,11 @@ def main():
             n_qubits=args.qubits,
             n_layers=args.layers,
             n_seeds=args.seeds,
-            shots=args.shots,
+            shots=shots_val,
             epochs=args.epochs,
+            learning_rate=args.lr,
+            optimizer_name=args.optimizer,
+            diff_method=args.diff_method,
             cost_types=cost_types,
             strategies=strategies,
             output_file=args.output
