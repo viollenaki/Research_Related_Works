@@ -67,3 +67,14 @@ In expressive circuits (`hea`, `random_pauli`), global-cost variance collapses f
 
 ![](vintage_figures/fig5_dla_vs_variance_vintage.png)
 
+## 4  Hardware Realism: Noise-Induced Barren Plateaus & Critical Depth
+Using density-matrix simulations ($n \in \{4, 6, 8, 10\}$, $L \in \{1..32\}$) and the $N_{\mathrm{shots}}=1000$ parameter-shift SNR floor $\sigma_{\hat{g}} = 1/\sqrt{2000} \approx 0.0224$, we observe exponential depth decay $\mathrm{Var}(L) \propto e^{-\beta L}$:
+- **Depolarizing 0.5% (Local):** $\beta = 0.2658$ ($L_{\mathrm{crit}}=32$) at $n=6$; $\beta = 0.3863$ ($L_{\mathrm{crit}}=16$) at $n=8$; $\beta = 1.0092$ ($L_{\mathrm{crit}}=4$) at $n=10$.
+- **Depolarizing 1.0% (Local):** $L_{\mathrm{crit}}$ shrinks to $32$ ($n=4$), $16$ ($n=6$), and **$4$ layers** ($n=8, 10$).
+- **Amplitude Damping 1.0% (Local):** Induces roughly half the decay rate ($\beta = 0.3891, L_{\mathrm{crit}}=16$ at $n=8$).
+- **Superconducting Hardware Noise:** Local gradients hit the 1000-shot noise floor at $L_{\mathrm{crit}} = 32$ ($n=6$), $16$ ($n=8$), and $4$ ($n=10$), while Global gradients fall below the noise floor immediately at **$L_{\mathrm{crit}} = 1$** for $n \ge 8$.
+
+A multi-factor OLS regression of $\log_{10}\mathrm{Var}$ across all noiseless and noisy runs ($R^2 = 0.6233$) confirms negative main effects for qubit count ($-0.712$), circuit depth ($-0.062$), and gate noise percentage ($-1.275$), offset by positive interaction terms for local cost ($+0.332$) and structured DLA ($+0.372$).
+
+![](vintage_figures/fig6_noisy_critical_depth_vintage.png)
+
