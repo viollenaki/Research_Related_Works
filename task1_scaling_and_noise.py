@@ -429,3 +429,47 @@ def compute_exact_dla_dim(generators: List[np.ndarray], tol: float = 1e-6) -> in
         idx += 1
 
     return len(basis_mats)
+
+
+def run_dla_analysis(cache_file: str = "dla_cache.json") -> Dict[str, Any]:
+    print("\n" + "=" * 70)
+    print(">>> 1. DYNAMICAL LIE ALGEBRA (DLA) DIMENSION ANALYSIS <<<")
+    print("=" * 70)
+    if os.path.exists(cache_file):
+        with open(cache_file, "r") as f:
+            cached = json.load(f)
+        print(f"Loaded cached exact DLA dimensions from {cache_file}.")
+        for fam, info in cached.items():
+            print(f"  [{fam:12s}] dim_by_n = {info['dim_by_n']}")
+        return cached
+
+    results = {}
+    for family in ["hea", "random_pauli", "tfim", "symmetry"]:
+        fam_res = {}
+        qubit_list = [2, 3, 4] if family in ("hea", "random_pauli") else [2, 3, 4, 5, 6, 8]
+        for n in qubit_list:
+            t0 = time.time()
+            gens = get_family_generators(family, n)
+            dim_g = compute_exact_dla_dim(gens)
+            dt = time.time() - t0
+            fam_res[str(n)] = {"exact_dim": int(dim_g), "time_s": round(dt, 3)}
+            print(f"  [{family:12s}] n={n:2d} -> Exact dim(g) = {dim_g:6d} ({dt:.2f}s)")
+
+        extrap = {}
+        for n in [4, 6, 8, 10, 12, 14, 16]:
+            if str(n) in fam_res:
+                extrap[str(n)] = fam_res[str(n)]["exact_dim"]
+            elif family in ("hea", "random_pauli"):
+                extrap[str(n)] = (4 ** n) - 1
+            elif family == "tfim":
+                extrap[str(n)] = n * (2 * n - 1)
+            elif family == "symmetry":
+                ns_fit = np.array([2, 3, 4, 5, 6, 8], dtype=float)
+                ds_fit = np.array([fam_res[str(k)]["exact_dim"] for k in [2, 3, 4, 5, 6, 8]], dtype=float)
+                poly = np.polyfit(ns_fit, ds_fit, 3)
+                extrap[str(n)] = int(round(np.polyval(poly, n)))
+        results[family] = {"exact_computed": fam_res, "dim_by_n": extrap}
+
+    with open(cache_file, "w") as f:
+        json.dump(results, f, indent=2)
+    return results
