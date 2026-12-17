@@ -38,3 +38,10 @@ where three qubits align with $|0\rangle$ and one qubit remains locked in $|1\ra
 
 ![](vintage_figures/fig3_hatched_bars_vintage.png)
 
+### 2.2  Mitigation Efficacy & Classical Baseline
+Mann–Whitney U tests with Holm–Bonferroni correction ($n=8, L=4$, 400 samples) confirm highly significant gradient restoration for Near-Identity ($p_{\text{Holm}} = 2.87 \times 10^{-23}$) and Narrow Gaussian ($p_{\text{Holm}} = 1.57 \times 10^{-109}$) over Haar-Random sampling, achieving **100% convergence at Epoch $1.0 \pm 0.0$**.
+
+Across 30 seeds, the 16-parameter Classical MLP baseline converged in **$8.8 \pm 8.7$ epochs** with $100\%$ reliability and initial gradient norm $0.6734 \pm 0.2963$—roughly **16× fewer epochs** than QNN Global Random ($139.9 \pm 35.1$), isolating barren plateaus as a Hilbert-space geometric effect.
+
+![](vintage_figures/fig4_classical_vs_quantum_vintage.png)
+
