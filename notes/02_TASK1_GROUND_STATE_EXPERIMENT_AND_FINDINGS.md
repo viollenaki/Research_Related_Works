@@ -55,3 +55,12 @@
 
 ---
 
+## 4. Major Scientific Discoveries
+1. **The Anschuetz & Kiani Local Minimum Trap:** Across 30 Adam seeds, Local Random failed in **30% of runs** (9/30 trapped at $C_L \approx 0.25$ or $0.12$), rising to **36.7%** under 1000 shots and **86.7% (13/15)** under plain SGD.
+2. **Distinguishing Plateau Types:**
+   - **Convergence Plateau (Beneficial):** $\bar{g} < 0.001$ while $C < 0.01$ (Global minimum reached).
+   - **Barren Plateau / Optimization Trap (Pathological):** $\bar{g} < 0.001$ while $C \ge 0.1$ (Desert or local pothole).
+3. **The Finite Shots Accuracy Paradox:** Physical sampling ($N_{\mathrm{shots}}=1000$) sets a gradient floor $\sigma_{\hat{g}} \approx 0.0224$, establishing strict critical depths $L_{\mathrm{crit}}$ beyond which hardware noise swamps parameter-shift gradients.
+
+---
+
