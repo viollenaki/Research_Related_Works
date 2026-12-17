@@ -18,3 +18,16 @@ from vintage_plot_style import (
     apply_paper_texture_and_vignette, setup_vintage_axes,
     draftsman_line, format_vintage_legend
 )
+
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.size": 9.5,
+    "mathtext.fontset": "cm",
+    "axes.edgecolor": INK_BLACK,
+    "axes.labelcolor": INK_BLACK,
+    "xtick.color": INK_BLACK,
+    "ytick.color": INK_BLACK,
+    "text.color": INK_BLACK,
+    "figure.facecolor": "#ffffff",
+    "figure.dpi": 300
+})
