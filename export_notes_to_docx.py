@@ -40,3 +40,14 @@ if XSLT_PATH:
 else:
     transform = None
     print("Warning: MML2OMML.XSL not found. Native OMML math will use fallback text formatting.")
+
+def preprocess_latex(latex_str: str) -> str:
+    """Cleans up common LaTeX macros for reliable MathML conversion."""
+    s = latex_str.strip()
+    s = re.sub(r"\\text\{([^}]+)\}", r"\\mathrm{\1}", s)
+    s = s.replace(r"\mathbb{R}", r"\mathbf{R}").replace(r"\mathbb{C}", r"\mathbf{C}")
+    s = s.replace(r"\mathbb{E}", r"\mathbf{E}").replace(r"\mathbb{Z}", r"\mathbf{Z}")
+    s = s.replace(r"\mathbb{SU}", r"\mathbf{SU}").replace(r"\mathbb{I}", r"\mathbf{I}")
+    s = s.replace(r"\bar{j}", r"j")
+    s = s.replace(r"\dagger", r"^{\dagger}")
+    return s
