@@ -1,0 +1,16 @@
+\begin{table}
+\caption{30-seed empirical benchmark of QNN training on Task 1 ($n=4$ qubits, $L=2$ layers, Adam $\eta=0.01$, 500 epochs).}
+\label{tab:task1_empirical_benchmarks}
+\begin{tabular}{llccccccp{2.3cm}}
+\toprule
+Cost & Init Strategy & Init Loss & Ep1 Grad $\|\nabla C\|_2$ & Conv. Rate & Conv. Epoch & Plateau Ep. & Final Loss & Outcome \\
+\midrule
+Global ($C_G$) & Random $\mathcal{U}[0,2\pi)$ & 0.9273 & 0.1420 $\pm$ 0.0823 & 100.0\% & 139.9 $\pm$ 35.1 & 316.0 & 0.0000 & Global Minima \\
+Global ($C_G$) & Near-Identity & -0.0001 & 0.0136 $\pm$ 0.0034 & 100.0\% & 1.0 $\pm$ 0.0 & 87.1 & 0.0000 & Global Minima \\
+Global ($C_G$) & Narrow Gaussian & 0.0194 & 0.1337 $\pm$ 0.0334 & 100.0\% & 1.0 $\pm$ 0.0 & 127.0 & 0.0000 & Global Minima \\
+Local ($C_L$) & Random $\mathcal{U}[0,2\pi)$ & 0.4911 & 0.1583 $\pm$ 0.0529 & 70.0\% & 201.5 $\pm$ 92.0 & 318.5 & 0.0708 & 70\% Conv (Trap) \\
+Local ($C_L$) & Near-Identity & -0.0002 & 0.0096 $\pm$ 0.0026 & 100.0\% & 1.0 $\pm$ 0.0 & 77.4 & 0.0002 & Global Minima \\
+Local ($C_L$) & Narrow Gaussian & 0.0134 & 0.0939 $\pm$ 0.0253 & 100.0\% & 1.0 $\pm$ 0.0 & 125.9 & 0.0001 & Global Minima \\
+\bottomrule
+\end{tabular}
+\end{table}
