@@ -938,3 +938,71 @@ def run_statistical_analysis(dla_res: Dict[str, Any], noiseless_res: Dict[str, A
         "mann_whitney_holm": mw_raw,
         "ols_regression": {"r_squared": r2_ols, "coefficients": ols_coeffs, "n_obs": len(y)},
     }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Task 1 Complete Scaling, DLA, and Noise Suite")
+    parser.add_argument("--samples", type=int, default=400)
+    parser.add_argument("--noisy-samples-small", type=int, default=100)
+    parser.add_argument("--noisy-samples-large", type=int, default=20)
+    parser.add_argument("--bench", action="store_true", help="Benchmark heaviest single SV and DM points")
+    parser.add_argument("--only-noiseless", action="store_true", help="Run DLA + noiseless scaling and save checkpoint")
+    parser.add_argument("--only-noisy", action="store_true", help="Load noiseless checkpoint, run noisy + stats, save final")
+    parser.add_argument("--output", type=str, default="task1_scaling_noise_results.json")
+    args = parser.parse_args()
+
+    t_start = time.time()
+    print(f"JAX Backend: {jax.default_backend()} | Devices: {jax.devices()}")
+    verify_jax_vs_pennylane()
+
+    if args.bench:
+        t0 = time.time()
+        fn = build_sv_cost_fn("hea", 16, 32, "global")
+        r = sample_grad_variance(fn, get_param_count("hea", 16, 32), n_samples=200, batch_size=16)
+        print(f"[Bench SV n=16 L=32, 200 samples, bs=16]: {time.time()-t0:.2f}s | Var={r['var_fixed']:.3e}")
+        jax.clear_caches()
+        t0 = time.time()
+        fn_dm = build_dm_cost_fn("hea", 10, 32, "local", "depolarizing", 0.01)
+        r_dm = sample_grad_variance(fn_dm, get_param_count("hea", 10, 32), n_samples=40, batch_size=4)
+        print(f"[Bench DM n=10 L=32, 40 samples, bs=4]: {time.time()-t0:.2f}s | Var={r_dm['var_fixed']:.3e}")
+        return
+
+    ckpt_path = "task1_noiseless_checkpoint.json"
+    if args.only_noisy:
+        with open(ckpt_path, "r", encoding="utf-8") as f:
+            ckpt = json.load(f)
+        dla_res = ckpt["dla"]
+        noiseless_res = ckpt["noiseless"]
+        print(f"Loaded noiseless checkpoint from {ckpt_path}.")
+    else:
+        dla_res = run_dla_analysis()
+        noiseless_res = run_noiseless_scaling(n_samples=args.samples)
+        with open(ckpt_path, "w", encoding="utf-8") as f:
+            json.dump({"dla": dla_res, "noiseless": noiseless_res}, f)
+        print(f"Saved {ckpt_path}")
+        if args.only_noiseless:
+            print(f"Noiseless sweep completed in {(time.time() - t_start)/60.0:.2f} min.")
+            return
+
+    noisy_res = run_noisy_experiments(n_samples_small=args.noisy_samples_small, n_samples_large=args.noisy_samples_large)
+    stats_res = run_statistical_analysis(dla_res, noiseless_res, noisy_res)
+
+    noiseless_res.pop("init_raw_n8", None)
+
+    out = {
+        "metadata": {
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "duration_minutes": round((time.time() - t_start) / 60.0, 2),
+            "jax_backend": str(jax.default_backend()),
+            "n_samples_noiseless": args.samples,
+            "n_samples_noisy_small": args.noisy_samples_small,
+            "n_samples_noisy_large": args.noisy_samples_large,
+        },
+        "dla": dla_res,
+        "noiseless": noiseless_res,
+        "noisy": noisy_res,
+        "statistics": stats_res,
+    }
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
+    print(f"\nCompleted entire Task 1 Scaling, DLA & Noise suite in {out['metadata']['duration_minutes']:.2f} min -> {args.output}")
