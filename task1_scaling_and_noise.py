@@ -189,3 +189,12 @@ def get_param_count(family: str, n_qubits: int, n_layers: int) -> int:
         return n_layers * 3
     else:
         raise ValueError(f"Unknown family: {family}")
+
+
+def _all_to_all_zz_eigvals(n_qubits: int) -> jnp.ndarray:
+    idx = np.arange(2 ** n_qubits, dtype=np.int32)
+    k = np.zeros_like(idx)
+    for b in range(n_qubits):
+        k += (idx >> b) & 1
+    eig = 0.5 * ((n_qubits - 2 * k) ** 2 - n_qubits)
+    return jnp.array(eig, dtype=jnp.float32).reshape((2,) * n_qubits)
