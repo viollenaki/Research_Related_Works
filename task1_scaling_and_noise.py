@@ -43,3 +43,9 @@ def ry_mat(theta):
     c = jnp.cos(theta / 2.0)
     s = jnp.sin(theta / 2.0)
     return jnp.array([[c, -s], [s, c]], dtype=jnp.complex64)
+
+
+def rz_mat(theta):
+    e_m = jnp.exp(-0.5j * theta)
+    e_p = jnp.exp(0.5j * theta)
+    return jnp.array([[e_m, 0.0], [0.0, e_p]], dtype=jnp.complex64)
