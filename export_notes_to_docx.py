@@ -493,3 +493,6 @@ def convert_all():
             md_file = os.path.join(notes_dir, f)
             docx_file = os.path.join(notes_dir, f"{base}.docx")
             compile_academic_note_docx(md_file, docx_file)
+
+if __name__ == "__main__":
+    convert_all()
