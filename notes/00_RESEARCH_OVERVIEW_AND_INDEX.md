@@ -29,3 +29,10 @@
 
 ---
 
+## Central Scientific Discoveries (Task 1 Complete)
+
+1. **Exponential Concentration ($n=4..16$):** Under Haar-random initialization in expressive circuits (`hea`, `random_pauli`), global-cost gradient variance decays as $2^{-\alpha n}$ with $\alpha = 1.999$ ($R^2=0.9998$, dropping from $1.91\times 10^{-3}$ at $n=4$ to $1.08\times 10^{-10}$ at $n=16$). Local cost preserves shallow trainability ($\alpha = 0.397$ at $L=2$) before degrading at depth $L=4n$ ($\alpha = 1.157$).
+2. **The Local Minimum Trap (Anschuetz & Kiani Effect):** Across 30 Adam seeds on $n=4$, Local Random failed to converge in **30% of runs** (9/30 trapped at $C_L \approx 0.25$ or $0.12$), increasing to **36.7%** under $N_{\mathrm{shots}}=1000$ and **86.7% (13/15)** under plain SGD.
+3. **Lie Algebra Predicts Trainability:** Exact DLA dimensions distinguish plateau-prone circuits ($\dim(\mathfrak{g}) = 4^n-1$) from polynomial-DLA circuits (`tfim`: $n(2n-1)$, `symmetry`: $\mathcal{O}(n^3)$). With $S_n$-symmetry, circuits remain plateau-free up to $n=16, L=32$ ($\alpha = 0.025$, $\mathrm{Var} = 4.28\times 10^{-2}$). Across all 4 families, $\log \dim(\mathfrak{g})$ strongly anti-correlates with $\log \mathrm{Var}$ ($\rho = -0.7919, p = 5.16\times 10^{-7}$).
+4. **Identity-Guided Escape:** Narrow Gaussian ($\sigma = 0.1$) and Near-Identity ($\sigma = 0.01$) initializations achieve **100% convergence at Epoch $1.0 \pm 0.0$** ($p_{\text{Holm}} \le 2.9\times 10^{-23}$ vs Random).
+5. **Hardware Critical Depth Floor:** Under realistic Superconducting Hardware noise and $N_{\mathrm{shots}}=1000$ ($\sigma_{\hat{g}} = 0.0224$), local-cost gradients drop below the physical SNR floor at $L_{\mathrm{crit}} = 32$ ($n=6$), $16$ ($n=8$), and $4$ ($n=10$), while global-cost gradients fall below the floor immediately at $L_{\mathrm{crit}} = 1$ for $n \ge 8$.
