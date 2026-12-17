@@ -40,3 +40,40 @@ This skill enforces the publication-grade archival aesthetic for all scientific 
 
 ---
 
+## 2. Reusable Code Template
+
+To produce a vintage figure, import utilities from `vintage_plot_style.py`:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from vintage_plot_style import (
+    PAPER_COLOR, INK_BLACK, apply_paper_texture_and_vignette,
+    setup_vintage_axes, draftsman_line, format_vintage_legend
+)
+
+fig, ax = plt.subplots(figsize=(4.8, 3.4))
+
+# 1. Theoretical line
+ax.plot(x_dense, draftsman_line(x_dense, y_theory), linestyle='-', color=INK_BLACK, label='Theory')
+
+# 2. Experimental points with error bars
+ax.errorbar(x_exp, y_exp, yerr=y_err, fmt='o', mfc=PAPER_COLOR, mec=INK_BLACK, 
+            mew=1.3, ecolor=INK_BLACK, capsize=3.5, label='Experiment')
+
+# 3. Apply styling
+setup_vintage_axes(ax)
+apply_paper_texture_and_vignette(fig, ax)
+format_vintage_legend(ax, loc='upper right')
+
+ax.set_title(r'\textit{Fig. 1.} Experimental measurement versus theoretical prediction.', 
+             fontsize=8.5, style='italic', pad=8)
+
+plt.tight_layout()
+plt.savefig('figures/output_plot.pdf')
+plt.savefig('figures/output_plot.png', dpi=300)
+plt.close()
+```
+
+---
+
