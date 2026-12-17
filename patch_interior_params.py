@@ -195,3 +195,7 @@ def main():
     with open("task1_scaling_noise_results.json", "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     print(f"Patched task1_scaling_noise_results.json cleanly in {(time.time()-t0_all)/60.0:.2f} min.")
+
+
+if __name__ == "__main__":
+    main()
