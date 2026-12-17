@@ -339,3 +339,13 @@ def _kron_list(mats: List[np.ndarray]) -> np.ndarray:
     for m in mats[1:]:
         res = np.kron(res, m)
     return res
+
+
+def _pauli_op(n_qubits: int, op_map: Dict[int, str]) -> np.ndarray:
+    paulis = {
+        "I": np.eye(2, dtype=np.complex128),
+        "X": np.array([[0, 1], [1, 0]], dtype=np.complex128),
+        "Y": np.array([[0, -1j], [1j, 0]], dtype=np.complex128),
+        "Z": np.array([[1, 0], [0, -1]], dtype=np.complex128),
+    }
+    return _kron_list([paulis[op_map.get(i, "I")] for i in range(n_qubits)])
