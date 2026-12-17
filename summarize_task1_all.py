@@ -29,3 +29,25 @@ def summarize_training(path, label):
             f"Plat={len(plat_eps)}/{n} (avgEp={(np.mean(plat_eps) if plat_eps else float('nan')):.1f}) | "
             f"Trapped={len(trapped)}/{n} | FinalLoss={np.mean(fin_l):.4f}+-{np.std(fin_l):.4f}"
         )
+
+
+def main():
+    summarize_training("task1_exact_30seeds.json", "Task 1 Exact (Analytic, 30 seeds, Adam)")
+    summarize_training("task1_shots_30seeds.json", "Task 1 Finite Shots (1000 shots, 30 seeds, Adam)")
+    summarize_training("task1_sgd_sensitivity.json", "Task 1 SGD Sensitivity (15 seeds, lr=0.05)")
+
+    with open("classical_baseline_results.json", "r") as f:
+        cd = json.load(f)
+    print("\n=== Classical MLP Baseline (30 seeds) ===")
+    for k, v in cd["multi_seed_summary"].items():
+        print(f"  {k:15s}: {v}")
+
+    with open("task1_scaling_noise_results.json", "r") as f:
+        sd = json.load(f)
+    print("\n=== Scaling Alpha Fits (Var ~ 2^(-alpha * n)) ===")
+    for k, v in sd["noiseless"]["alpha_fits"].items():
+        print(f"  {k:34s}: alpha={v['alpha']:.4f} [{v['alpha_ci95_low']:.4f}, {v['alpha_ci95_high']:.4f}], R2={v['r_squared']:.4f}")
+
+    print("\n=== Noisy Critical Depths (selected n=4,6,8,10) ===")
+    for item in sd["noisy"]["critical_depths"]:
+        print(f"  {item['label']:24s} | {item['cost_type']:6s} | n={item['n_qubits']:2d} | beta={item['beta']:.4f} | L_crit={item['critical_depth_L']}")
