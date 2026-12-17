@@ -31,3 +31,10 @@ plt.rcParams.update({
     "figure.facecolor": "#ffffff",
     "figure.dpi": 300
 })
+
+
+def _group_runs(runs):
+    grouped = {}
+    for r in runs:
+        grouped.setdefault((r["cost_type"], r["strategy"]), []).append(r)
+    return grouped
