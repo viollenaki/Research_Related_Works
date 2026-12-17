@@ -81,38 +81,22 @@ def _get_classical_scan(epochs: int, lr: float):
     _CLASSICAL_SCAN_CACHE[key] = run_scan
     return run_scan
 
+
 def train_classical_run(seed=42, strategy="random", epochs=500, lr=0.01):
     key = jax.random.PRNGKey(seed)
     params = init_classical_params(key, strategy=strategy)
-    
-    # Input is all-zeros vector or standard basis, target is zero vector
-    x = jnp.ones((4,)) # unit test input vector
-    target = jnp.zeros((4,))
-    
-    optimizer = optax.adam(learning_rate=lr)
-    opt_state = optimizer.init(params)
-    
-    @jax.jit
-    def step(p, opt_s):
-        loss_val, grads = jax.value_and_grad(classical_loss_fn)(p, x, target)
-        flat_grads = jnp.concatenate([g.flatten() for g in jax.tree_util.tree_leaves(grads)])
-        grad_norm = jnp.linalg.norm(flat_grads)
-        updates, next_opt_s = optimizer.update(grads, opt_s, p)
-        next_p = optax.apply_updates(p, updates)
-        return next_p, next_opt_s, loss_val, grad_norm
 
-    losses = []
-    grad_norms = []
+    run_scan = _get_classical_scan(epochs, lr)
+    losses_arr, grad_norms_arr = run_scan(params)
+    losses_arr.block_until_ready()
+
+    losses = [float(v) for v in np.asarray(losses_arr)]
+    grad_norms = [float(v) for v in np.asarray(grad_norms_arr)]
     convergence_epoch = None
-    
-    for ep in range(1, epochs + 1):
-        params, opt_state, loss_val, grad_norm = step(params, opt_state)
-        l_f = float(loss_val)
-        g_f = float(grad_norm)
-        losses.append(l_f)
-        grad_norms.append(g_f)
-        if l_f < 0.1 and convergence_epoch is None:
+    for ep, l_f in enumerate(losses, 1):
+        if l_f < 0.1:
             convergence_epoch = ep
+            break
             
     return {
         "strategy": strategy,
