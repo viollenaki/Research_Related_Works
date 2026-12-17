@@ -102,3 +102,20 @@ def apply_1q_dm(rho: jnp.ndarray, gate: jnp.ndarray, wire: int, n_qubits: int) -
     tail_shape = r.shape[1:]
     r = jnp.matmul(jnp.conj(gate), r.reshape(2, -1)).reshape((2,) + tail_shape)
     return jnp.moveaxis(r, 0, b_ax)
+
+
+def apply_cnot_dm(rho: jnp.ndarray, ctrl: int, tgt: int, n_qubits: int) -> jnp.ndarray:
+    k_perm = [ctrl, tgt] + [i for i in range(n_qubits) if i not in (ctrl, tgt)]
+    b_perm = [n_qubits + i for i in k_perm]
+    full_perm = k_perm + b_perm
+    inv_perm = np.argsort(full_perm).tolist()
+    rt = jnp.transpose(rho, full_perm)
+    rest_k = rt.shape[2:n_qubits]
+    rest_b = rt.shape[n_qubits + 2:]
+    rk = rt.reshape(2, 2, -1)
+    rk = jnp.stack([rk[0], rk[1, ::-1, :]], axis=0).reshape((2, 2) + rest_k + (2, 2) + rest_b)
+    rb = jnp.moveaxis(rk, [n_qubits, n_qubits + 1], [0, 1]).reshape(2, 2, -1)
+    rb = jnp.stack([rb[0], rb[1, ::-1, :]], axis=0).reshape((2, 2, 2, 2) + rest_k + rest_b)
+    restore_axes = [2, 3] + list(range(4, 4 + len(rest_k))) + [0, 1] + list(range(4 + len(rest_k), 4 + len(rest_k) + len(rest_b)))
+    out = jnp.transpose(rb, restore_axes)
+    return jnp.transpose(out, inv_perm)
