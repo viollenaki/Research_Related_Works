@@ -56,3 +56,7 @@ This utility replicates the exact styling of Akbar Sharipov's paper (`05112026Wh
 
 ---
 
+## 3. Workflow for New Experimental Discoveries
+
+Whenever a simulation or optimization run completes (e.g. Task 1 scaling, Task 2 MNIST, noise depth sweeps):
+
