@@ -6,3 +6,9 @@ description: >-
   draftsman ink lines, open-circle experimental markers, and hatched bar plots in vector PDF and PNG.
 ---
 
+# Vintage Scientific Plot Generator Skill
+
+This skill enforces the publication-grade archival aesthetic for all scientific figures, charts, and diagrams produced in the project.
+
+---
+
