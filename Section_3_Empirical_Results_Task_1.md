@@ -10,3 +10,21 @@ Following the experimental protocol established in Section 2 (Methodology), we c
 4. **Circuit Structure & DLA:** Hardware-Efficient (`hea`), Random Pauli (`random_pauli`), 1D Transverse-Field Ising (`tfim`), and $S_n$-Equivariant (`symmetry`);
 5. **Physical Noise & Finite Sampling:** Exact state-vector, $N_{\mathrm{shots}}=1000$ parameter-shift sampling, and noisy density-matrix channels (Depolarizing, Amplitude Damping, and Superconducting Hardware noise).
 
+## 2  Multi-Seed Optimization Trajectories ($n=4$, 30 Seeds)
+Table 1 reports the 30-seed empirical benchmark on a 4-qubit Hardware-Efficient Ansatz ($L=2$ layers, Adam $\eta = 0.01$, 500 epochs), alongside a 15-seed plain gradient descent (SGD, $\eta=0.05$) sensitivity check.
+
+| Configuration | Cost | Init | Shots | Ep 1 Grad Norm | Conv. Rate ($C<0.1$) | Conv. Epoch | Plateau Ep. | Final Loss ($t=500$) | Outcome |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **G-Rand-Exact** | Global | Random | Analytic | $0.1420 \pm 0.0823$ | **100.0%** (30/30) | $139.9 \pm 35.1$ | $316.0$ | $0.0000$ | Full Convergence |
+| **G-Id-Exact** | Global | Near-Id | Analytic | $0.0136 \pm 0.0034$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $87.1$ | $0.0000$ | Fast Convergence |
+| **G-Gauss-Exact** | Global | Narrow Gauss | Analytic | $0.1337 \pm 0.0334$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $127.0$ | $0.0000$ | Fast Convergence |
+| **L-Rand-Exact** | Local | Random | Analytic | $0.1583 \pm 0.0529$ | **70.0%** (21/30) | $201.5 \pm 92.0$ | $318.5$ | **$0.0708$** | **9/30 Trapped ($0.25$)** |
+| **L-Id-Exact** | Local | Near-Id | Analytic | $0.0096 \pm 0.0026$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $77.4$ | $0.0002$ | Fast Convergence |
+| **L-Gauss-Exact** | Local | Narrow Gauss | Analytic | $0.0939 \pm 0.0253$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $125.9$ | $0.0001$ | Fast Convergence |
+| **G-Rand-Shots** | Global | Random | 1000 | $0.1445 \pm 0.0819$ | **100.0%** (30/30) | $137.2 \pm 34.6$ | None (Floor) | $0.0002$ | Noise-Limited |
+| **L-Rand-Shots** | Local | Random | 1000 | $0.1587 \pm 0.0525$ | **63.3%** (19/30) | $191.1 \pm 82.8$ | None (Floor) | **$0.0826$** | **11/30 Trapped & Noisy** |
+
+Table 1. 30-seed empirical benchmark for Task 1 ground-state learning across 8 configurations under 500 epochs of Adam optimization ($\eta = 0.01$).
+
+![](vintage_figures/fig2_loss_trajectories_vintage.png)
+
