@@ -198,3 +198,86 @@ def _all_to_all_zz_eigvals(n_qubits: int) -> jnp.ndarray:
         k += (idx >> b) & 1
     eig = 0.5 * ((n_qubits - 2 * k) ** 2 - n_qubits)
     return jnp.array(eig, dtype=jnp.float32).reshape((2,) * n_qubits)
+
+
+def build_sv_cost_fn(family: str, n_qubits: int, n_layers: int, cost_type: str):
+    """Returns a scanned & checkpointed pure-JAX cost(flat_weights) on exact statevector."""
+    pauli_axes_j = jnp.array(get_random_pauli_axes(n_qubits, n_layers)) if family == "random_pauli" else None
+    sym_zz_eig = _all_to_all_zz_eigvals(n_qubits) if family == "symmetry" else None
+
+    if family == "hea":
+        @jax.checkpoint
+        def layer_fn(psi, w_l):
+            for i in range(n_qubits):
+                psi = apply_1q_sv(psi, ry_mat(w_l[i, 0]), i, n_qubits)
+                psi = apply_1q_sv(psi, rz_mat(w_l[i, 1]), i, n_qubits)
+            for i in range(n_qubits):
+                psi = apply_cnot_sv(psi, i, (i + 1) % n_qubits, n_qubits)
+            return psi, None
+
+        def run_layers(psi, flat_weights):
+            w = flat_weights.reshape(n_layers, n_qubits, 2)
+            psi_out, _ = jax.lax.scan(layer_fn, psi, w)
+            return psi_out
+
+    elif family == "random_pauli":
+        @jax.checkpoint
+        def layer_fn(psi, inp):
+            w_l, ax_l = inp
+            for i in range(n_qubits):
+                psi = apply_1q_sv(psi, pauli_rot_mat(w_l[i, 0], ax_l[i, 0]), i, n_qubits)
+                psi = apply_1q_sv(psi, pauli_rot_mat(w_l[i, 1], ax_l[i, 1]), i, n_qubits)
+            for i in range(n_qubits):
+                psi = apply_cz_sv(psi, i, (i + 1) % n_qubits, n_qubits)
+            return psi, None
+
+        def run_layers(psi, flat_weights):
+            w = flat_weights.reshape(n_layers, n_qubits, 2)
+            psi_out, _ = jax.lax.scan(layer_fn, psi, (w, pauli_axes_j))
+            return psi_out
+
+    elif family == "tfim":
+        @jax.checkpoint
+        def layer_fn(psi, w_l):
+            for i in range(n_qubits - 1):
+                psi = apply_zz_sv(psi, i, i + 1, w_l[i], n_qubits)
+            for i in range(n_qubits):
+                psi = apply_1q_sv(psi, rx_mat(w_l[(n_qubits - 1) + i]), i, n_qubits)
+            return psi, None
+
+        def run_layers(psi, flat_weights):
+            w = flat_weights.reshape(n_layers, 2 * n_qubits - 1)
+            psi_out, _ = jax.lax.scan(layer_fn, psi, w)
+            return psi_out
+
+    elif family == "symmetry":
+        @jax.checkpoint
+        def layer_fn(psi, w_l):
+            g_rx = rx_mat(w_l[0])
+            g_ry = ry_mat(w_l[1])
+            for i in range(n_qubits):
+                psi = apply_1q_sv(psi, g_rx, i, n_qubits)
+            for i in range(n_qubits):
+                psi = apply_1q_sv(psi, g_ry, i, n_qubits)
+            psi = psi * jnp.exp(-0.5j * w_l[2] * sym_zz_eig)
+            return psi, None
+
+        def run_layers(psi, flat_weights):
+            w = flat_weights.reshape(n_layers, 3)
+            psi_out, _ = jax.lax.scan(layer_fn, psi, w)
+            return psi_out
+
+    def cost_fn(flat_weights: jnp.ndarray) -> jnp.ndarray:
+        psi0 = jnp.zeros((2,) * n_qubits, dtype=jnp.complex64)
+        psi0 = psi0.at[(0,) * n_qubits].set(1.0 + 0.0j)
+        psi = run_layers(psi0, flat_weights)
+        probs = jnp.real(psi * jnp.conj(psi))
+        if cost_type == "global":
+            return 1.0 - probs[(0,) * n_qubits]
+        else:
+            p0_sum = 0.0
+            for j in range(n_qubits):
+                p0_sum = p0_sum + jnp.sum(jnp.take(probs, 0, axis=j))
+            return 1.0 - p0_sum / float(n_qubits)
+
+    return cost_fn
