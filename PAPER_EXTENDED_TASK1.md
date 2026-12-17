@@ -53,3 +53,27 @@ Our design has limits, and we state them openly. All experiments run on one lapt
 ## 3  Empirical Results: Task 1 (Ground-State Learning)
 Following the experimental protocol outlined in Section 2, we execute Task 1 across all five experimental factors: 30-seed optimization dynamics on $n=4$ qubits (plus 15-seed plain SGD sensitivity), noiseless scaling across $n \in \{4,6,8,10,12,14,16\}$ qubits and $L \in \{1..32\}$ layers, exact Dynamical Lie Algebra (DLA) verification across all four circuit families, and noisy density-matrix simulations on $n \in \{4,6,8,10\}$ qubits.
 
+### 3.1  30-Seed Optimization & The Anschuetz & Kiani Local Minimum Trap
+Table 2 summarizes the 30-seed empirical benchmark on a 4-qubit Hardware-Efficient Ansatz ($L=2$, Adam $\eta=0.01$, 500 epochs) under exact state-vector simulation and realistic finite-shot sampling ($N_{shots} = 1000$).
+
+| Configuration | Cost Function | Init Strategy | Shots | Ep 1 Grad Norm | Conv. Rate ($C<0.1$) | Conv. Epoch | Plateau Ep. | Final Loss ($t=500$) | Trainability Outcome |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **G-Rand-Exact** | Global | Random | Analytic | $0.1420 \pm 0.0823$ | **100.0%** (30/30) | $139.9 \pm 35.1$ | $316.0$ | $0.0000$ | Full Convergence |
+| **G-Id-Exact** | Global | Near-Identity | Analytic | $0.0136 \pm 0.0034$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $87.1$ | $0.0000$ | Fast Convergence |
+| **G-Gauss-Exact** | Global | Narrow Gauss | Analytic | $0.1337 \pm 0.0334$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $127.0$ | $0.0000$ | Fast Convergence |
+| **L-Rand-Exact** | Local | Random | Analytic | $0.1583 \pm 0.0529$ | **70.0%** (21/30) | $201.5 \pm 92.0$ | $318.5$ | **$0.0708$** | **9/30 Trapped ($0.25$)** |
+| **L-Id-Exact** | Local | Near-Identity | Analytic | $0.0096 \pm 0.0026$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $77.4$ | $0.0002$ | Fast Convergence |
+| **L-Gauss-Exact** | Local | Narrow Gauss | Analytic | $0.0939 \pm 0.0253$ | **100.0%** (30/30) | **$1.0 \pm 0.0$** | $125.9$ | $0.0001$ | Fast Convergence |
+| **G-Rand-Shots** | Global | Random | 1000 | $0.1445 \pm 0.0819$ | **100.0%** (30/30) | $137.2 \pm 34.6$ | None (Floor) | $0.0002$ | Noise-Limited |
+| **L-Rand-Shots** | Local | Random | 1000 | $0.1587 \pm 0.0525$ | **63.3%** (19/30) | $191.1 \pm 82.8$ | None (Floor) | **$0.0826$** | **11/30 Trapped & Noisy** |
+
+Table 2. Quantitative 30-seed empirical benchmark for Task 1 ground-state learning across 8 configurations under 500 epochs of Adam optimization.
+
+![](vintage_figures/fig2_loss_trajectories_vintage.png)
+
+While local cost observables prevent vanishing gradient variance in shallow circuits (Cerezo et al., 2021), our 30-seed runs uncover the practical trade-off predicted by Anschuetz and Kiani (2022). Whereas `G-Rand-Exact` converged in $100\%$ of trials ($139.9 \pm 35.1$ epochs), `L-Rand-Exact` **failed to converge in 30% of runs** ($9/30$), becoming permanently trapped at the spurious local attractor:
+$$C_L(\theta) = \frac{1}{4} \sum_{j=1}^4 P(q_j = 1) = 0.2500$$
+where three qubits align with $|0\rangle$ and one remains locked in $|1\rangle$. Under $N_{shots}=1000$, trapping increases to **36.7%** ($11/30$). In our 15-seed plain SGD sensitivity check ($\eta=0.05$), Global Random converged in **$86.7\%$ ($13/15$)** of runs, whereas Local Random converged in only **$13.3\%$ ($2/15$)** with mean final loss $0.2173 \pm 0.0979$.
+
+![](vintage_figures/fig3_hatched_bars_vintage.png)
+
