@@ -613,3 +613,127 @@ def fit_exponential_qubit_scaling(ns: List[int], vars_list: List[float], raw_sam
         "r_squared": float(r_val ** 2),
         "intercept_log2": float(intercept),
     }
+
+
+# ==============================================================================
+# 5. Main Experimental Sweeps
+# ==============================================================================
+
+def run_noiseless_scaling(n_samples: int = 400) -> Dict[str, Any]:
+    print("\n" + "=" * 70)
+    print(f">>> 2. NOISELESS QUBIT & DEPTH SCALING (n=4..16, L=1..32, samples={n_samples}) <<<")
+    print("=" * 70)
+
+    families = ["hea", "random_pauli", "tfim", "symmetry"]
+    costs = ["global", "local"]
+    qubit_grid = [4, 6, 8, 10, 12, 14, 16]
+    depth_grid = [1, 2, 4, 8, 16, 32]
+
+    eval_cache = {}
+
+    def get_eval(family, cost_type, n, L):
+        key = (family, cost_type, n, L)
+        if key in eval_cache:
+            return eval_cache[key]
+        bs = 50 if n <= 10 else (25 if n == 12 else (20 if n == 14 else 16))
+        if n <= 12:
+            n_samp_eff = n_samples
+        elif n == 14:
+            n_samp_eff = min(n_samples, 200)
+        else:
+            n_samp_eff = min(n_samples, 200 if L <= 2 else 100)
+        cost_fn = build_sv_cost_fn(family, n, L, cost_type)
+        n_p = get_param_count(family, n, L)
+        t0 = time.time()
+        res = sample_grad_variance(cost_fn, n_p, n_samples=n_samp_eff, seed=1000 + n * 10 + L, batch_size=bs)
+        res["time_s"] = round(time.time() - t0, 2)
+        res["n_params"] = n_p
+        eval_cache[key] = res
+        jax.clear_caches()
+        return res
+
+    qubit_scaling_records = []
+    alpha_fits = {}
+
+    for family in families:
+        for cost_type in costs:
+            for regime, depth_rule in [("shallow_L2", lambda n: 2), ("deep_L16", lambda n: 16), ("deep_4n", lambda n: min(4 * n, 32))]:
+                vars_n = []
+                raw_by_n = {}
+                for n in qubit_grid:
+                    L = depth_rule(n)
+                    res = get_eval(family, cost_type, n, L)
+                    vars_n.append(res["var_fixed"])
+                    raw_by_n[n] = res["raw_g_fixed"]
+                    qubit_scaling_records.append({
+                        "family": family,
+                        "cost_type": cost_type,
+                        "regime": regime,
+                        "n_qubits": n,
+                        "n_layers": L,
+                        "n_params": res["n_params"],
+                        "var_fixed": res["var_fixed"],
+                        "var_rand": res["var_rand"],
+                        "ci_95_low": res["ci_95_low"],
+                        "ci_95_high": res["ci_95_high"],
+                        "mean_abs_grad": res["mean_abs_grad"],
+                        "mean_grad_norm": res["mean_grad_norm"],
+                        "time_s": res["time_s"],
+                    })
+                    print(f"  [{family:12s} | {cost_type:6s} | {regime:10s}] n={n:2d}, L={L:2d} -> Var={res['var_fixed']:.3e} (rand={res['var_rand']:.3e}) [{res['time_s']:.1f}s]")
+
+                fit = fit_exponential_qubit_scaling(qubit_grid, vars_n, raw_by_n)
+                alpha_fits[f"{family}__{cost_type}__{regime}"] = fit
+                print(f"    => Fit Var ~ 2^(-alpha*n): alpha = {fit['alpha']:.4f} [95% CI: {fit['alpha_ci95_low']:.4f}, {fit['alpha_ci95_high']:.4f}], R^2={fit['r_squared']:.4f}")
+
+    print("\n--- Depth Sweep (n in [4, 6, 8, 10], L in [1, 2, 4, 8, 16, 32]) ---")
+    depth_sweep_records = []
+    for family in families:
+        for cost_type in costs:
+            for n in [4, 6, 8, 10]:
+                for L in depth_grid:
+                    res = get_eval(family, cost_type, n, L)
+                    depth_sweep_records.append({
+                        "family": family,
+                        "cost_type": cost_type,
+                        "n_qubits": n,
+                        "n_layers": L,
+                        "var_fixed": res["var_fixed"],
+                        "ci_95_low": res["ci_95_low"],
+                        "ci_95_high": res["ci_95_high"],
+                        "mean_abs_grad": res["mean_abs_grad"],
+                        "mean_grad_norm": res["mean_grad_norm"],
+                    })
+                print(f"  [{family:12s} | {cost_type:6s}] n={n:2d} depth sweep L=1..32 complete.")
+
+    print("\n--- Initialization Variance Comparison (HEA, n in [4,6,8,10], L=4) ---")
+    init_records = []
+    init_raw = {}
+    for cost_type in costs:
+        for init_strat in ["random", "near_identity", "narrow_gaussian"]:
+            for n in [4, 6, 8, 10]:
+                L = 4
+                cost_fn = build_sv_cost_fn("hea", n, L, cost_type)
+                n_p = get_param_count("hea", n, L)
+                res = sample_grad_variance(cost_fn, n_p, n_samples=n_samples, seed=9000 + n, init_strategy=init_strat, batch_size=40)
+                init_records.append({
+                    "cost_type": cost_type,
+                    "init_strategy": init_strat,
+                    "n_qubits": n,
+                    "n_layers": L,
+                    "var_fixed": res["var_fixed"],
+                    "mean_abs_grad": res["mean_abs_grad"],
+                    "mean_grad_norm": res["mean_grad_norm"],
+                })
+                if n == 8:
+                    init_raw[f"{cost_type}__{init_strat}"] = np.abs(res["raw_g_fixed"]).tolist()
+                jax.clear_caches()
+
+    return {
+        "n_samples": n_samples,
+        "qubit_scaling": qubit_scaling_records,
+        "alpha_fits": alpha_fits,
+        "depth_sweep": depth_sweep_records,
+        "init_comparison": init_records,
+        "init_raw_n8": init_raw,
+    }
