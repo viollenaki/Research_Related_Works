@@ -473,3 +473,57 @@ def run_dla_analysis(cache_file: str = "dla_cache.json") -> Dict[str, Any]:
     with open(cache_file, "w") as f:
         json.dump(results, f, indent=2)
     return results
+
+
+# ==============================================================================
+# 4. Verification & Variance Sampling
+# ==============================================================================
+
+def verify_jax_vs_pennylane():
+    import pennylane as qml
+    n_qubits, n_layers = 4, 2
+    rng = np.random.RandomState(42)
+    w = rng.uniform(0, 2 * np.pi, size=(n_layers, n_qubits, 2)).astype(np.float32)
+
+    dev = qml.device("default.qubit", wires=n_qubits)
+
+    @qml.qnode(dev)
+    def pl_global(weights):
+        weights = weights.reshape(n_layers, n_qubits, 2)
+        for l in range(n_layers):
+            for i in range(n_qubits):
+                qml.RY(weights[l, i, 0], wires=i)
+                qml.RZ(weights[l, i, 1], wires=i)
+            for i in range(n_qubits):
+                qml.CNOT(wires=[i, (i + 1) % n_qubits])
+        return qml.probs(wires=range(n_qubits))
+
+    pl_val = float(1.0 - pl_global(w)[0])
+    jax_cost = build_sv_cost_fn("hea", n_qubits, n_layers, "global")
+    jax_val = float(jax_cost(jnp.array(w.reshape(-1))))
+    assert abs(pl_val - jax_val) < 1e-5, f"Mismatch SV: PL={pl_val} vs JAX={jax_val}"
+
+    dev_m = qml.device("default.mixed", wires=n_qubits)
+    p_noise = 0.01
+
+    @qml.qnode(dev_m)
+    def pl_noisy_depol(weights):
+        weights = weights.reshape(n_layers, n_qubits, 2)
+        for l in range(n_layers):
+            for i in range(n_qubits):
+                qml.RY(weights[l, i, 0], wires=i)
+                qml.DepolarizingChannel(p_noise, wires=i)
+                qml.RZ(weights[l, i, 1], wires=i)
+                qml.DepolarizingChannel(p_noise, wires=i)
+            for i in range(n_qubits):
+                tgt = (i + 1) % n_qubits
+                qml.CNOT(wires=[i, tgt])
+                qml.DepolarizingChannel(p_noise, wires=i)
+                qml.DepolarizingChannel(p_noise, wires=tgt)
+        return qml.probs(wires=range(n_qubits))
+
+    pl_dm_val = float(1.0 - pl_noisy_depol(w)[0])
+    jax_dm_cost = build_dm_cost_fn("hea", n_qubits, n_layers, "global", "depolarizing", p_noise)
+    jax_dm_val = float(jax_dm_cost(jnp.array(w.reshape(-1))))
+    assert abs(pl_dm_val - jax_dm_val) < 1e-5, f"Mismatch DM: PL={pl_dm_val} vs JAX={jax_dm_val}"
+    print(f"[Verified] Pure-JAX SV (diff={abs(pl_val - jax_val):.2e}) & DM (diff={abs(pl_dm_val - jax_dm_val):.2e}) match PennyLane!")
