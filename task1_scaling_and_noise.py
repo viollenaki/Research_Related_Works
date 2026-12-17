@@ -12,3 +12,6 @@ import json
 import math
 import argparse
 from typing import Dict, Any, List, Tuple
+
+os.environ["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
+os.environ["XLA_PYTHON_CLIENT_MEM_FRACTION"] = "0.75"
