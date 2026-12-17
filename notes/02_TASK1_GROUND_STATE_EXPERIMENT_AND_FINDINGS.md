@@ -33,3 +33,5 @@
 
 ---
 
+## 3. Scaling ($n=4..16$), Dynamical Lie Algebra (DLA), & Noise Results
+
