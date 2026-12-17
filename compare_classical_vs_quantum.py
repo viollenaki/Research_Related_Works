@@ -52,6 +52,35 @@ def classical_loss_fn(params, x, target):
 
 _CLASSICAL_SCAN_CACHE = {}
 
+
+def _get_classical_scan(epochs: int, lr: float):
+    key = (epochs, float(lr))
+    if key in _CLASSICAL_SCAN_CACHE:
+        return _CLASSICAL_SCAN_CACHE[key]
+
+    x = jnp.ones((4,))
+    target = jnp.zeros((4,))
+    optimizer = optax.adam(learning_rate=lr)
+
+    @jax.jit
+    def run_scan(init_params):
+        opt_state = optimizer.init(init_params)
+
+        def body_fn(carry, _):
+            p, opt_s = carry
+            loss_val, grads = jax.value_and_grad(classical_loss_fn)(p, x, target)
+            flat_grads = jnp.concatenate([g.flatten() for g in jax.tree_util.tree_leaves(grads)])
+            grad_norm = jnp.linalg.norm(flat_grads)
+            updates, next_opt_s = optimizer.update(grads, opt_s, p)
+            next_p = optax.apply_updates(p, updates)
+            return (next_p, next_opt_s), (loss_val, grad_norm)
+
+        (_, _), (losses, grad_norms) = jax.lax.scan(body_fn, (init_params, opt_state), None, length=epochs)
+        return losses, grad_norms
+
+    _CLASSICAL_SCAN_CACHE[key] = run_scan
+    return run_scan
+
 def train_classical_run(seed=42, strategy="random", epochs=500, lr=0.01):
     key = jax.random.PRNGKey(seed)
     params = init_classical_params(key, strategy=strategy)
