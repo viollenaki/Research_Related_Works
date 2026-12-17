@@ -18,3 +18,14 @@ from docx.enum.section import WD_SECTION_START
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
+
+# Locate XSLT stylesheet for MathML -> OMML conversion
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+XSLT_CANDIDATES = [
+    os.path.join(SCRIPT_DIR, "MML2OMML.XSL"),
+    "/mnt/c/Program Files/Microsoft Office/root/Office16/MML2OMML.XSL",
+    "/mnt/c/Program Files (x86)/Microsoft Office/root/Office16/MML2OMML.XSL",
+    "C:\\Program Files\\Microsoft Office\\root\\Office16\\MML2OMML.XSL"
+]
+
+XSLT_PATH = None
