@@ -352,3 +352,7 @@ def generate_all_vintage_figures(output_dir="vintage_figures"):
             with open(src, "rb") as sf, open(dst, "wb") as df:
                 df.write(sf.read())
     print("Synchronized all 6 figures to figures/")
+
+
+if __name__ == "__main__":
+    generate_all_vintage_figures()
