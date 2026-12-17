@@ -60,3 +60,10 @@ This utility replicates the exact styling of Akbar Sharipov's paper (`05112026Wh
 
 Whenever a simulation or optimization run completes (e.g. Task 1 scaling, Task 2 MNIST, noise depth sweeps):
 
+### Step 1: Detect and Isolate Key Phenomena
+Check for:
+1. **Barren Plateau Transition**: Does gradient variance decay exponentially $\sim 2^{-\alpha n}$? Compute $\alpha$ via linear regression of $\log(\text{Var})$ on $n$.
+2. **Local Minima Trapping**: Did Local Cost or shallow depth get stuck at a suboptimal plateau (e.g., Anschuetz & Kiani trap at $C_L = 0.25$)?
+3. **Hardware SNR Limits**: Did shot noise ($N_{shots}=1000$) or device noise drown out the parameter-shift gradient?
+4. **Lie Algebra Correlation**: Does the dimension of the Dynamical Lie Algebra $\dim(\mathfrak{g})$ predict the observed gradient variance?
+
