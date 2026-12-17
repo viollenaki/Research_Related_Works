@@ -1,0 +1,14 @@
+\begin{table}
+\caption{30-seed head-to-head comparison between Classical MLP baseline and QNN on Task 1.}
+\label{tab:classical_vs_quantum}
+\begin{tabular}{llccccp{2.8cm}}
+\toprule
+Model & Space & Ep1 Grad & Conv. Rate & Conv. Epoch & Final Loss & Landscape \\
+\midrule
+Classical MLP (Random) & Euclidean $\mathbb{R}^{16}$ & 0.6734 $\pm$ 0.2963 & 100.0\% & 8.8 $\pm$ 8.7 & 0.0000 & Smooth Bowl ($\sim 1/d$) \\
+QNN Global (Random) & Hilbert $\mathbb{C}^{16}$ & 0.1420 $\pm$ 0.0823 & 100.0\% & 139.9 $\pm$ 35.1 & 0.0000 & Barren Desert ($2^{-2n}$) \\
+QNN Local (Random) & Hilbert $\mathbb{C}^{16}$ & 0.1583 $\pm$ 0.0529 & 70.0\% & 201.5 $\pm$ 92.0 & 0.0708 & Local Minima Traps (30\%) \\
+QNN Global (Narrow Gauss) & Hilbert $\mathbb{C}^{16}$ & 0.1337 $\pm$ 0.0334 & 100.0\% & 1.0 $\pm$ 0.0 & 0.0000 & Identity-Guided Escape \\
+\bottomrule
+\end{tabular}
+\end{table}
