@@ -77,3 +77,10 @@ where three qubits align with $|0\rangle$ and one remains locked in $|1\rangle$.
 
 ![](vintage_figures/fig3_hatched_bars_vintage.png)
 
+### 3.2  Mitigation Efficacy & Classical Geometry Baseline
+Structured initializations (Grant et al., 2019; Zhang et al., 2022) completely eliminate both barren plateaus and local traps on Task 1, achieving **100% convergence at Epoch $1.0 \pm 0.0$** with no late-epoch scrambling. Mann–Whitney U tests with Holm–Bonferroni correction ($n=8, L=4$, 400 samples) confirm highly significant separation over Haar-Random starts ($p_{\text{Holm}} = 2.87 \times 10^{-23}$ for Near-Identity; $p_{\text{Holm}} = 1.57 \times 10^{-109}$ for Narrow Gaussian).
+
+By contrast, an identical 16-parameter classical MLP across 30 seeds converged in **$8.8 \pm 8.7$ epochs** with $100\%$ reliability and initial gradient norm $0.6734 \pm 0.2963$—roughly **16× fewer epochs** than QNN Global Random—isolating barren plateaus as a Hilbert-space geometric phenomenon.
+
+![](vintage_figures/fig4_classical_vs_quantum_vintage.png)
+
