@@ -104,3 +104,12 @@ In expressive families, global variance decays as $\alpha \approx 2.00$ ($R^2 = 
 
 ![](vintage_figures/fig5_dla_vs_variance_vintage.png)
 
+### 3.4  Hardware Realism: Finite Shot Noise & Critical Depth Under Device Noise
+Under finite sampling ($N_{shots} = 1000$), parameter-shift gradient estimates incur a fundamental physical standard error floor:
+$$\sigma_{\hat{g}} = \frac{\sigma_{shot}}{\sqrt{2}} = \frac{1}{\sqrt{2 N_{shots}}} \approx 0.0224$$
+Evaluating noisy density matrices ($n \in \{4,6,8,10\}$, $L \in \{1..32\}$) reveals exponential gradient decay $\mathrm{Var}(L) \propto e^{-\beta L}$ (Wang et al., 2021). Under Depolarizing noise ($1.0\%$), Local Cost decay accelerates from $\beta = 0.3506$ ($n=4, L_{\mathrm{crit}}=32$) to $\beta = 0.7043$ ($n=8, L_{\mathrm{crit}}=4$) and $\beta = 1.4018$ ($n=10, L_{\mathrm{crit}}=4$). Amplitude Damping ($1.0\%$) produces roughly half the decay rate ($\beta = 0.3891, L_{\mathrm{crit}}=16$ at $n=8$). Under our Superconducting Hardware noise model, Local Cost gradients cross below the 1000-shot noise floor at $L_{\mathrm{crit}} = 32$ ($n=6$), $16$ ($n=8$), and $4$ ($n=10$), while Global Cost gradients drop below $\sigma_{\hat{g}}$ immediately at $L_{\mathrm{crit}} = 1$ for $n \ge 8$.
+
+Multi-factor OLS regression of $\log_{10}\mathrm{Var}$ across all noiseless and noisy runs ($R^2 = 0.6233$) confirms negative slopes for qubit count ($-0.712$), depth ($-0.062$), and noise percentage ($-1.275$), offset by positive interactions for local observables ($+0.332$) and structured DLA ($+0.372$).
+
+![](vintage_figures/fig6_noisy_critical_depth_vintage.png)
+
