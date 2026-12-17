@@ -29,3 +29,7 @@ XSLT_CANDIDATES = [
 ]
 
 XSLT_PATH = None
+for cand in XSLT_CANDIDATES:
+    if os.path.exists(cand):
+        XSLT_PATH = cand
+        break
