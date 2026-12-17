@@ -59,13 +59,13 @@ def build_ansatz(n_qubits: int, n_layers: int, weights: jnp.ndarray):
             qml.CNOT(wires=[i, (i + 1) % n_qubits])
 
 
-def get_cost_and_circuits(n_qubits: int, n_layers: int, shots: Optional[int] = 1000):
+def get_cost_and_circuits(n_qubits: int, n_layers: int, shots: Optional[int] = 1000, diff_method: str = "parameter-shift"):
     """
-    Creates Global and Local cost functions with finite shots and parameter-shift rule.
+    Creates Global and Local cost functions with finite shots (or exact if shots is None) and specified diff_method.
     """
     dev = qml.device("default.qubit", wires=n_qubits)
 
-    @qml.qnode(dev, shots=shots, interface="jax", diff_method="parameter-shift")
+    @qml.qnode(dev, shots=shots, interface="jax", diff_method=diff_method)
     def circuit_global(weights):
         build_ansatz(n_qubits, n_layers, weights)
         return qml.probs(wires=range(n_qubits))
@@ -74,7 +74,7 @@ def get_cost_and_circuits(n_qubits: int, n_layers: int, shots: Optional[int] = 1
         probs = circuit_global(weights)
         return 1.0 - probs[0]
 
-    @qml.qnode(dev, shots=shots, interface="jax", diff_method="parameter-shift")
+    @qml.qnode(dev, shots=shots, interface="jax", diff_method=diff_method)
     def circuit_local(weights):
         build_ansatz(n_qubits, n_layers, weights)
         return [qml.probs(wires=i) for i in range(n_qubits)]
