@@ -228,3 +228,7 @@ def generate_academic_tables(output_dir="academic_tables"):
     with open(os.path.join(output_dir, "all_tables.tex"), "w", encoding="utf-8") as f:
         f.write(master_tex)
     print(f"Generated: {os.path.join(output_dir, 'all_tables.tex')}")
+
+
+if __name__ == "__main__":
+    generate_academic_tables()
