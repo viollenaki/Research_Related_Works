@@ -28,3 +28,13 @@ Table 1. 30-seed empirical benchmark for Task 1 ground-state learning across 8 c
 
 ![](vintage_figures/fig2_loss_trajectories_vintage.png)
 
+### 2.1  The Anschuetz & Kiani Local Minimum Trap
+While local cost observables prevent vanishing gradient variance in shallow circuits ($\mathcal{O}(1/\mathrm{poly}(n))$), our 30-seed runs expose a severe topological trade-off:
+- **Global Random (`G-Rand-Exact`):** Achieves **100% convergence** ($30/30$ seeds, mean epoch $139.9 \pm 35.1$).
+- **Local Random (`L-Rand-Exact`):** Fails to converge in **30% of runs** ($9/30$ trapped), settling primarily at the spurious local attractor:
+$$C_L(\theta) = \frac{1}{4}\sum_{j=1}^4 P(q_j = 1) = 0.2500$$
+where three qubits align with $|0\rangle$ and one qubit remains locked in $|1\rangle$. Under $N_{\mathrm{shots}}=1000$, failure rises to **36.7%** ($11/30$).
+- **Plain SGD Sensitivity (15 seeds, $\eta=0.05$):** Global Random converges in **$86.7\%$ ($13/15$)** of runs, whereas Local Random converges in only **$13.3\%$ ($2/15$)** with mean final loss $0.2173 \pm 0.0979$. This proves that local minima traps are an intrinsic landscape pathology rather than an optimizer artifact.
+
+![](vintage_figures/fig3_hatched_bars_vintage.png)
+
