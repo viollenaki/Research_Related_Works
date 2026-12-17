@@ -121,3 +121,4 @@ Zhang, K., Hsieh, M.-H., Liu, L., & Tao, D. (2022). Escaping from the barren pla
 
 with open(EXTENDED_PAPER_MD, "w", encoding="utf-8") as f:
     f.write(sec12 + sec3_and_refs)
+print(f"Created {EXTENDED_PAPER_MD}")
