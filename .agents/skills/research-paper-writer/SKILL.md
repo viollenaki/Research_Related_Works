@@ -31,3 +31,10 @@ Every new experiment, note, and analysis must align with the 5 core factors from
 
 ---
 
+## 2. Mandatory Dual-Format Rule (.md + .docx)
+
+> [!IMPORTANT]
+> Every new experiment, theoretical deduction, or benchmark finding **MUST** be produced in two synchronized file formats inside the `notes/` directory:
+> 1. **Markdown (`.md`)**: Designed for AI agents, mathematical readability, LaTeX formulas, code snippets, and git version control.
+> 2. **Microsoft Word (`.docx`)**: Designed for human reading, visual table formatting, printing, and paper drafting.
+
