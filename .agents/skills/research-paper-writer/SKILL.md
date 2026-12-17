@@ -67,3 +67,6 @@ Check for:
 3. **Hardware SNR Limits**: Did shot noise ($N_{shots}=1000$) or device noise drown out the parameter-shift gradient?
 4. **Lie Algebra Correlation**: Does the dimension of the Dynamical Lie Algebra $\dim(\mathfrak{g})$ predict the observed gradient variance?
 
+### Step 2: Generate Vintage Figures
+Use the `vintage-plot-generator` skill (`python3 generate_vintage_figures.py`) to create archival-style vector PDF and PNG figures in `figures/`.
+
