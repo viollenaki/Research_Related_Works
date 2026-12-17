@@ -35,3 +35,15 @@
 
 ## 3. Scaling ($n=4..16$), Dynamical Lie Algebra (DLA), & Noise Results
 
+### A. Exponential vs. Polynomial Scaling ($\mathrm{Var}[\partial_\theta C] \propto 2^{-\alpha n}$, 400 samples/pt)
+- **Expressive Families (`hea`, `random_pauli`, $\dim(\mathfrak{g}) = 4^n-1$):**
+  - Global Deep ($L=16$ / $L=4n$): $\alpha = 1.9987$ ($[1.965, 2.041]$, $R^2 = 0.9998$) for HEA; $\alpha = 2.0028$ ($R^2 = 0.9999$) for Random Pauli — confirming exact $\mathcal{O}(4^{-n})$ rank-1 projector decay ($1.91\times 10^{-3}$ at $n=4 \to 1.08\times 10^{-10}$ at $n=16$).
+  - Local Shallow ($L=2$): $\alpha = 0.3966$ ($R^2 = 0.9093$) — polynomial preservation ($\mathrm{Var} = 7.18\times 10^{-5}$ at $n=16$).
+  - Local Deep ($L=4n$): transitions back into barren plateau ($\alpha = 1.1569$, $R^2 = 0.9970$).
+- **Structured Families (`tfim`, `symmetry`):**
+  - `tfim` ($\dim(\mathfrak{g}) = n(2n-1)$: $28$ at $n=4$, $120$ at $n=8$): Local Cost remains trainable even at $L=4n$ ($\alpha = 0.4087$, $\mathrm{Var} = 5.23\times 10^{-5}$ at $n=16, L=32$).
+  - `symmetry` ($S_n$-Equivariant, $\dim(\mathfrak{g}) = 33$ at $n=4$, $161$ at $n=8$): completely plateau-free for both Local ($\alpha = 0.0249$, $\mathrm{Var} = 4.28\times 10^{-2}$ at $n=16, L=32$) and Global ($\alpha = 0.1121$, $\mathrm{Var} = 2.93\times 10^{-2}$).
+- **DLA Predictive Power:** Spearman rank correlation between $\log_{10}\dim(\mathfrak{g})$ and $\log_{10}\mathrm{Var}[\partial_\theta C_L]$ across all 4 families ($n=4..16$) is **$\rho = -0.7919$ ($p = 5.16 \times 10^{-7}$)** for deep circuits and **$\rho = -0.7889$ ($p = 6.10 \times 10^{-7}$)** for shallow circuits.
+- **Mann–Whitney U Tests (Holm–Bonferroni corrected, $n=8, L=4$):** All initialization comparisons (`Random` vs `Near-Identity` and `Narrow Gaussian`) are highly significant ($p_{\text{Holm}} \le 2.9 \times 10^{-23}$).
+- **Multi-Factor OLS Regression ($R^2 = 0.6233$):** $\log_{10}\mathrm{Var}$ decreases with `n_qubits` ($-0.7116$), `n_layers` ($-0.0619$), and `noise_pct` ($-1.2751$), while increasing with `n_x_local` ($+0.3323$) and `n_x_struct` ($+0.3719$).
+
