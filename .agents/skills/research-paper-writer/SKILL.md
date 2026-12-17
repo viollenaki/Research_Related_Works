@@ -70,3 +70,10 @@ Check for:
 ### Step 2: Generate Vintage Figures
 Use the `vintage-plot-generator` skill (`python3 generate_vintage_figures.py`) to create archival-style vector PDF and PNG figures in `figures/`.
 
+### Step 3: Write Markdown Note (`notes/XX_<TOPIC>.md`)
+Use standard sections:
+- `## 1. Experimental Setup & Hypotheses`
+- `## 2. Quantitative Results & Data Tables`
+- `## 3. Physical Mechanisms & Novel Insights`
+- `## 4. Connection to Foundational Paper (Sharipov 2026)`
+
