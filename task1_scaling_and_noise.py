@@ -119,3 +119,10 @@ def apply_cnot_dm(rho: jnp.ndarray, ctrl: int, tgt: int, n_qubits: int) -> jnp.n
     restore_axes = [2, 3] + list(range(4, 4 + len(rest_k))) + [0, 1] + list(range(4 + len(rest_k), 4 + len(rest_k) + len(rest_b)))
     out = jnp.transpose(rb, restore_axes)
     return jnp.transpose(out, inv_perm)
+
+
+def apply_kraus_1q_dm(rho: jnp.ndarray, kraus_ops: List[jnp.ndarray], wire: int, n_qubits: int) -> jnp.ndarray:
+    out = jnp.zeros_like(rho)
+    for k in kraus_ops:
+        out = out + apply_1q_dm(rho, k, wire, n_qubits)
+    return out
