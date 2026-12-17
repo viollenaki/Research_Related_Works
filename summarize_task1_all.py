@@ -51,3 +51,7 @@ def main():
     print("\n=== Noisy Critical Depths (selected n=4,6,8,10) ===")
     for item in sd["noisy"]["critical_depths"]:
         print(f"  {item['label']:24s} | {item['cost_type']:6s} | n={item['n_qubits']:2d} | beta={item['beta']:.4f} | L_crit={item['critical_depth_L']}")
+
+
+if __name__ == "__main__":
+    main()
