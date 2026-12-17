@@ -77,3 +77,6 @@ Use standard sections:
 - `## 3. Physical Mechanisms & Novel Insights`
 - `## 4. Connection to Foundational Paper (Sharipov 2026)`
 
+### Step 4: Convert to Word Document (`notes/XX_<TOPIC>.docx`)
+Run `python3 export_notes_to_docx.py` to produce the matching visual `.docx` file.
+
