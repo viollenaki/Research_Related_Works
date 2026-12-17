@@ -49,3 +49,9 @@ def rz_mat(theta):
     e_m = jnp.exp(-0.5j * theta)
     e_p = jnp.exp(0.5j * theta)
     return jnp.array([[e_m, 0.0], [0.0, e_p]], dtype=jnp.complex64)
+
+
+def pauli_rot_mat(theta, axis_idx):
+    """Selects RX (0), RY (1), or RZ (2) cleanly inside jax.lax.scan."""
+    mats = jnp.stack([rx_mat(theta), ry_mat(theta), rz_mat(theta)], axis=0)
+    return mats[axis_idx]
