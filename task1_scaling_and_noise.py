@@ -31,3 +31,9 @@ _I2 = jnp.array([[1.0, 0.0], [0.0, 1.0]], dtype=jnp.complex64)
 _X2 = jnp.array([[0.0, 1.0], [1.0, 0.0]], dtype=jnp.complex64)
 _Y2 = jnp.array([[0.0, -1.0j], [1.0j, 0.0]], dtype=jnp.complex64)
 _Z2 = jnp.array([[1.0, 0.0], [0.0, -1.0]], dtype=jnp.complex64)
+
+
+def rx_mat(theta):
+    c = jnp.cos(theta / 2.0)
+    s = -1.0j * jnp.sin(theta / 2.0)
+    return jnp.array([[c, s], [s, c]], dtype=jnp.complex64)
