@@ -4,7 +4,7 @@
 Non-specialist audiences frequently ask:
 > *"Why is a Quantum Neural Network harder to train than a regular Classical Neural Network on the same computer?"*
 
-This note provides the rigorous head-to-head empirical comparison and the intuitive geometrical explanation.
+This note provides the rigorous 30-seed empirical comparison and the intuitive geometrical explanation.
 
 ---
 
