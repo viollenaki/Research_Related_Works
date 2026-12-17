@@ -38,3 +38,21 @@ Every new experiment, note, and analysis must align with the 5 core factors from
 > 1. **Markdown (`.md`)**: Designed for AI agents, mathematical readability, LaTeX formulas, code snippets, and git version control.
 > 2. **Microsoft Word (`.docx`)**: Designed for human reading, visual table formatting, printing, and paper drafting.
 
+### Automated Synchronization:
+Whenever a new `.md` note is created or updated in `notes/`, run the conversion utility inside WSL Ubuntu:
+```bash
+wsl -d Ubuntu-24.04 bash -c "cd /mnt/c/Users/tanak/Desktop/Research_Related_Works && source quantum_env/bin/activate && python3 export_notes_to_docx.py"
+```
+This utility replicates the exact styling of Akbar Sharipov's paper (`05112026Why_Quantum_Neural_Networks_Are_Hard_to_Train.docx`):
+- **Two-Column Academic Layout**: Section 0 header with centered title (17pt bold) and author (13pt), followed by continuous two-column layout (`w:cols w:num="2" w:space="360"`).
+- **Page Geometry**: 54pt (0.75 in) margins on all four sides.
+- **Typography**: Times New Roman, 10pt, justified alignment (`WD_ALIGN_PARAGRAPH.JUSTIFY`), with exact 12pt first-line indentation (`first_line_indent = Pt(12)`).
+- **Native Word Mathematical Equations (OMML)**: LaTeX formulas (`$...$` and `$$...$$`) are compiled via `latex2mathml` and Microsoft's `MML2OMML.XSL` into native Office Math Markup Language (`<m:oMath>` and `<m:oMathPara>`). They render as true native Word equation objects:
+  - Vertical fractions (e.g., $\frac{1}{n}$, $\frac{\partial C}{\partial \theta_k}$).
+  - Display summations and products with limits directly above and below ($\sum_{j=1}^n$, $\prod_{l=1}^L$).
+  - Native Cambria Math / Times typography with proper subscripts, superscripts, brackets, and operator italics.
+  - Matches the exact visual appearance of published equations in academic journals.
+- **Academic Tables & Wide-Span Geometry**: Full-width tables (> 4 columns) automatically break into a continuous 1-column section across both columns with header shading (`#F4F4F4`) and clean borders, then cleanly resume the two-column layout.
+
+---
+
