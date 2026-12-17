@@ -126,3 +126,42 @@ def apply_kraus_1q_dm(rho: jnp.ndarray, kraus_ops: List[jnp.ndarray], wire: int,
     for k in kraus_ops:
         out = out + apply_1q_dm(rho, k, wire, n_qubits)
     return out
+
+
+def get_noise_kraus(noise_type: str, strength: float) -> Tuple[List[jnp.ndarray], List[jnp.ndarray]]:
+    if noise_type == "depolarizing":
+        p = strength
+        ops = [
+            jnp.sqrt(max(0.0, 1.0 - p)) * _I2,
+            jnp.sqrt(p / 3.0) * _X2,
+            jnp.sqrt(p / 3.0) * _Y2,
+            jnp.sqrt(p / 3.0) * _Z2,
+        ]
+        return ops, ops
+    elif noise_type == "amplitude_damping":
+        g = strength
+        k0 = jnp.array([[1.0, 0.0], [0.0, math.sqrt(max(0.0, 1.0 - g))]], dtype=jnp.complex64)
+        k1 = jnp.array([[0.0, math.sqrt(g)], [0.0, 0.0]], dtype=jnp.complex64)
+        return [k0, k1], [k0, k1]
+    elif noise_type == "hardware":
+        p1 = 0.0005 * strength
+        g1 = 0.0003 * strength
+        k_1q = [
+            jnp.sqrt(max(0.0, 1.0 - p1 - g1)) * _I2,
+            jnp.sqrt(p1 / 3.0) * _X2,
+            jnp.sqrt(p1 / 3.0) * _Y2,
+            jnp.sqrt(p1 / 3.0) * _Z2,
+            jnp.array([[0.0, math.sqrt(g1)], [0.0, 0.0]], dtype=jnp.complex64),
+        ]
+        p2 = 0.008 * strength
+        g2 = 0.0015 * strength
+        k_2q = [
+            jnp.sqrt(max(0.0, 1.0 - p2 - g2)) * _I2,
+            jnp.sqrt(p2 / 3.0) * _X2,
+            jnp.sqrt(p2 / 3.0) * _Y2,
+            jnp.sqrt(p2 / 3.0) * _Z2,
+            jnp.array([[0.0, math.sqrt(g2)], [0.0, 0.0]], dtype=jnp.complex64),
+        ]
+        return k_1q, k_2q
+    else:
+        raise ValueError(f"Unknown noise_type: {noise_type}")
